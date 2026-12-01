@@ -1,11 +1,21 @@
 package constitution
 
 import (
+	"bufio"
 	"context"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"gopkg.in/yaml.v3"
 )
+
+const frontmatterDelimiter = "---"
+
+// notApplicableStatus is the frontmatter status value marking a document as not applicable.
+const notApplicableStatus = "not_applicable"
 
 // ArtifactStatus represents the presence and description of a single constitution document.
 type ArtifactStatus struct {
@@ -13,6 +23,10 @@ type ArtifactStatus struct {
 	Description string `json:"description"`
 	Path        string `json:"path"`
 	Exists      bool   `json:"exists"`
+	// NotApplicable is true when the document is a stub with a non-empty reason.
+	NotApplicable bool `json:"not_applicable"`
+	// Reason explains why the document is not applicable; only set when NotApplicable is true.
+	Reason string `json:"reason,omitempty"`
 }
 
 // ConstitutionStatus represents the overall completion state of the project's documentation.
@@ -22,6 +36,8 @@ type ConstitutionStatus struct {
 	Progress  int              `json:"progress"`
 	Total     int              `json:"total"`
 	Found     int              `json:"found"`
+	// NotApplicable counts the artifacts that are explained not-applicable stubs.
+	NotApplicable int `json:"not_applicable"`
 }
 
 // GetStatus checks the filesystem for the required artifacts from the registry and returns a progress summary.
@@ -49,16 +65,24 @@ func GetStatus(ctx context.Context, projectRoot string, registry *Registry) (Con
 		}
 		fullPath := filepath.Join(projectRoot, art.Path)
 		exists := false
+		notApplicable := false
+		reason := ""
 		if _, err := os.Stat(fullPath); err == nil {
 			exists = true
 			status.Found++
+			notApplicable, reason = readApplicability(fullPath)
+			if notApplicable {
+				status.NotApplicable++
+			}
 		}
 
 		status.Artifacts[i] = ArtifactStatus{
-			Name:        art.Name,
-			Description: art.Description,
-			Path:        art.Path,
-			Exists:      exists,
+			Name:          art.Name,
+			Description:   art.Description,
+			Path:          art.Path,
+			Exists:        exists,
+			NotApplicable: notApplicable,
+			Reason:        reason,
 		}
 	}
 
@@ -78,4 +102,65 @@ func GetStatus(ctx context.Context, projectRoot string, registry *Registry) (Con
 	}
 
 	return status, nil
+}
+
+// readApplicability reports whether the file starts with a YAML frontmatter block
+// declaring `status: not_applicable` with a non-empty `reason`. Only the leading
+// frontmatter block is read. Any other or absent frontmatter yields (false, "").
+func readApplicability(path string) (bool, string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return false, ""
+	}
+	defer func() {
+		_ = f.Close()
+	}()
+
+	reader := bufio.NewReader(f)
+	first, err := readFrontmatterLine(reader)
+	if err != nil || strings.TrimPrefix(first, "\ufeff") != frontmatterDelimiter {
+		return false, ""
+	}
+
+	var block strings.Builder
+	closed := false
+	for {
+		line, err := readFrontmatterLine(reader)
+		if err != nil {
+			return false, ""
+		}
+		if line == frontmatterDelimiter {
+			closed = true
+			break
+		}
+		block.WriteString(line)
+		block.WriteString("\n")
+	}
+	if !closed {
+		return false, ""
+	}
+
+	var meta struct {
+		Status string `yaml:"status"`
+		Reason string `yaml:"reason"`
+	}
+	if err := yaml.Unmarshal([]byte(block.String()), &meta); err != nil {
+		return false, ""
+	}
+
+	reason := strings.TrimSpace(meta.Reason)
+	if strings.TrimSpace(meta.Status) != notApplicableStatus || reason == "" {
+		return false, ""
+	}
+	return true, reason
+}
+
+// readFrontmatterLine reads one line of any length and strips trailing spaces, tabs and CR.
+// A final line without a newline is returned; io.EOF only surfaces when nothing was read.
+func readFrontmatterLine(r *bufio.Reader) (string, error) {
+	line, err := r.ReadString('\n')
+	if err != nil && (!errors.Is(err, io.EOF) || line == "") {
+		return "", err
+	}
+	return strings.TrimRight(line, " \t\r\n"), nil
 }

@@ -1,16 +1,23 @@
-description: "Domain-specific living specification for canonical business rules, requirements, use cases, and public integration contracts."
+description: "Domain-specific living specification: scope, invariants, stable public contracts, decisions, and pitfalls an agent must know before touching the domain."
 instruction: |
-  Generate the Module Canonical Living Specification document strictly using the provided template. This document serves as the single source of truth for the domain's business rules, accumulated use cases, and public integration contracts.
+  Generate the Module Living Specification strictly using the provided template. It records only what must be known before touching this domain.
 
-  Adhere to the following rules:
-  1. Domain Scope: Explicitly define the boundaries and business responsibility of this domain.
-  2. Business Rules & Invariants: Capture immutable, non-negotiable business rules that the system must enforce at all times (e.g., `[BR-<PREFIX>-01]`; legacy `[BR-01]` identifiers are migrated when the module first receives a delta).
-  3. Canonical Requirements & Use Cases: Document the domain's accumulated features and BDD scenarios with GIVEN/WHEN/THEN (Happy Path & Edge Cases). This represents the "as-built" behavioral reality of the module.
-  4. Public Integration Surfaces & Contracts: Specify exposed public APIs, CLI interfaces, events, and cross-module dependencies. Strictly prohibit internal source code file paths (`src/...`), private structs, and implementation details.
-  5. Operational & Quality Invariants: Define SLAs, performance thresholds, and security requirements specific to this module.
-  6. Identity & Blocks: Start the file with frontmatter declaring a unique uppercase `prefix` per module. Each business rule `[BR-<PREFIX>-NN]` and each use case `### [US-<PREFIX>-NN]` is one self-contained block (a rule with its sub-points, or a use case with all its scenarios) that deltas reference by identifier.
+  Apply the decision filter: keep a line only if it (1) is a decision with a plausible rejected alternative, (2) is not discoverable from the code or configuration, (3) is not a generic practice a capable agent already follows, and (4) stays true for future features. A line that fails any question is left out without asking the owner. Keep each rule in one owning document; other documents reference it instead of restating it. For a part of the product not built yet, keep only its invariant and leave the detail (event names, metric lists, log fields, formats) to that part's feature specification. A section with no project decision is omitted, not filled (Pitfalls is optional). Scan evidence (file and line locations) is for the conversation with the owner and is never copied into the document. Aim for ~80 lines (advisory, never blocking).
 
-  CRITICAL: The final output must be high-density Markdown ready to be saved as `.specforce/docs/modules/<slug>.md`. Do NOT dump internal code files or private implementation details.
+  Counter-example, not this: "When the user clicks Export, the CSV downloads with 12 columns."; this instead: "`[BR-RPT-03]` Exports never include soft-deleted rows. Why: auditors reconcile exports against the ledger, which excludes them."
+
+  Sections:
+  1. Scope: the domain boundary and responsibility, including what the domain is NOT.
+  2. Invariants: rules that must always hold, each a bullet `[BR-<PREFIX>-NN]` with a `Why:` clause.
+  3. Contracts: stable public surfaces only (CLI commands, APIs, events, cross-module dependencies). No internal source paths (`src/...`), private structs or implementation details.
+  4. Decisions: each decision with the rejected alternative.
+  5. Pitfalls (optional): repeatable failures that no test or lint prevents.
+
+  Leave out use-case scenarios, feature history and service levels without a real measured requirement: behavior is proven by tests and history stays in the archive.
+
+  Identity & Blocks: start the file with frontmatter declaring a unique uppercase `prefix`. Each rule `[BR-<PREFIX>-NN]` is one self-contained block (the rule with its sub-points) that deltas reference by identifier; legacy `[BR-01]` identifiers are migrated when the module first receives a delta. Legacy use-case blocks (`### [US-<PREFIX>-NN]`) in existing modules are tolerated and may be modified or removed by deltas; the archive migrates them lazily to the lean shape, with owner confirmation, turning them into invariants only when they carry a rule. New use-case blocks are never added.
+
+  CRITICAL: The final output must be Markdown ready to be saved as `.specforce/docs/modules/<slug>.md`.
 template: |
   ---
   prefix: {{MODULE_PREFIX}}
@@ -18,37 +25,18 @@ template: |
 
   # Module: {{MODULE_NAME}}
 
-  ## 1. Domain Scope
-  > [Brief description of the domain boundary, core responsibilities, and business purpose]
+  ## 1. Scope
+  - **Owns:**
+  - **Not:**
 
-  ## 2. Business Rules & Invariants
-  > Core business rules that are unique to this domain and must never be violated.
-  - **[BR-{{MODULE_PREFIX}}-01]** [Rule description: e.g., "All user actions must be audited before state transition"]
-  - **[BR-{{MODULE_PREFIX}}-02]** [Rule description: e.g., "State cannot transition from FINISHED to PENDING"]
+  ## 2. Invariants
+  - **[BR-{{MODULE_PREFIX}}-01]** [Rule]. Why: [reason].
 
-  ## 3. Canonical Requirements & Use Cases
-  > Accumulated functional capabilities and BDD scenarios for this domain.
+  ## 3. Contracts
+  - **Surface:**
 
-  ### [US-{{MODULE_PREFIX}}-01] [Use Case Title / Core Capability]
-  - **Context:** [When and why this flow executes]
-  - **Scenario (Happy Path):**
-    - **GIVEN** [Initial system state / precondition]
-    - **WHEN** [Action triggered by user or system event]
-    - **THEN** [Expected outcome and side effects]
-  - **Scenario (Edge Case / Failure):**
-    - **GIVEN** [Precondition with invalid or boundary input]
-    - **WHEN** [Action executed]
-    - **THEN** [Graceful error handling or rejection behavior]
+  ## 4. Decisions
+  - **Decision:** chosen over [rejected alternative], because [reason].
 
-  ## 4. Public Integration Surfaces & Contracts
-  > Public interfaces, CLI commands, APIs, event schemas, and cross-module dependencies (never internal code details).
-  - **Public CLI / Commands:** [e.g., Signature, parameters, return format]
-  - **APIs & Contracts:** [e.g., Public interfaces, gRPC/REST endpoints, request/response structures]
-  - **Events & Pipelines:** [e.g., Emits `OrderCreated`, consumes `PaymentVerified`]
-  - **Cross-Module Dependencies:** [e.g., Interacts with `auth` module via `core.SecurityContext`]
-
-  ## 5. Operational & Quality Invariants
-  > SLAs, performance, security, and persistence standards for this domain.
-  - [e.g., "Latency P95 < 50ms for local queries"]
-  - [e.g., "All module file operations must use 0600 permissions"]
-
+  ## 5. Pitfalls
+  - **Pitfall:**

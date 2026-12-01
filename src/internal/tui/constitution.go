@@ -20,14 +20,19 @@ func RenderConstitutionStatus(status constitution.ConstitutionStatus) string {
 
 	for _, artifact := range status.Artifacts {
 		glyph := errorStyle.Render(EmptyBulletGlyph)
-		if artifact.Exists {
+		text := artifact.Description
+		switch {
+		case artifact.NotApplicable:
+			glyph = descStyle.Render(NotApplicableGlyph)
+			text = "n/a: " + artifact.Reason
+		case artifact.Exists:
 			glyph = successStyle.Render(BulletGlyph)
 		}
 
 		// Align columns: Glyph [Name] Description
 		// Assume name max length around 15-20 characters for padding
 		name := nameStyle.Render(fmt.Sprintf("%-16s", artifact.Name))
-		description := descStyle.Render(artifact.Description)
+		description := descStyle.Render(text)
 
 		fmt.Fprintf(&builder, " %s %s %s\n", glyph, name, description)
 	}

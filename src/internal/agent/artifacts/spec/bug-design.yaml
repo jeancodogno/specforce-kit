@@ -1,10 +1,10 @@
-description: "Technical fix blueprint, regression testing strategy, and code path inventory."
+description: "Technical fix blueprint and code path inventory."
 instruction: |
-  Generate a deterministic technical design for a bugfix. Focus on the code changes and validation logic. Adhere strictly to the following execution rules:
+  Generate a deterministic technical design for a bugfix. Focus on the code paths that change. Adhere strictly to the following execution rules:
 
-  1. **Fix Blueprint:** You MUST explicitly map the code paths that require modification.
-  2. **Regression Strategy:** Define how the fix will be validated against regressions (e.g., specific test files or manual checks).
-  3. **Dependency Impact:** List any side effects this fix might have on related components.
+  1. **Fix Blueprint:** You MUST explicitly map the code paths that require modification as `[File/Path.ext] -> SymbolName`, with an optional one-line `Why:` for a non-obvious decision. Never use line numbers.
+  2. **No Code:** Do not include code snippets or a regression strategy; the regression scenarios live in the requirements.
+  3. **Side Effects Only When Real:** Include `## 2. Side Effects & Risks` only for a real risk to a related component. Omit the section otherwise, with no generic performance or compatibility remarks.
   4. **YAML Frontmatter:** Ensure the top YAML block is correctly populated with the `slug` and `lens: Bugfix`.
 template: |
   ---
@@ -15,24 +15,9 @@ template: |
   # Technical Design: {FEATURE_NAME} (Fix Blueprint)
 
   ## 1. Code Path Inventory
-  *Identify the exact files and lines (if possible) that will be modified.*
-  - `[File/Path.ext]` -> [Description of the fix/change]
+  - `[File/Path.ext] -> SymbolName` -> [Description of the fix/change]
+    Why: [Optional one-line reason for a non-obvious decision]
 
-  ## 2. Regression Strategy (Verification Plan)
-  *How do we prove it's fixed and didn't break anything else?*
-  - **Unit Tests:** [List specific test cases to add/update]
-  - **Integration Tests:** [Verify cross-component behavior]
-  - **Manual Verification:** [Concrete CLI commands to run]
-
-  ## 3. Side Effects & Risks
-  *Identify potential impact on other parts of the system.*
-  - **Performance:** [e.g., New nil check adds negligible overhead]
-  - **Compatibility:** [e.g., No breaking changes to the internal API]
-
-  ## 4. Proposed Fix (Abstract Logic)
-  ```go
-  // Describe the logic change without writing final production code
-  if obj == nil {
-      return fmt.Errorf("guard triggered")
-  }
-  ```
+  ## 2. Side Effects & Risks
+  *(Render this section ONLY for a real risk to a related component. Otherwise omit entirely).*
+  - [Component and what could break]

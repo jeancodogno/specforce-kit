@@ -24,6 +24,7 @@ content: |
 
   **A. Constitutional & Codebase Grounding**
   - Read relevant `.specforce/docs/` files (e.g., `ui-ux.md`, `security.md`) and module manifests (`.specforce/docs/modules/<slug>.md`).
+  - **Not-applicable guard:** If `specforce constitution status --json` shows `not_applicable: true` for a document whose domain the feature touches, HALT. Tell the owner the document is marked not applicable, quoting the reason, and recommend running `spf.constitution` to create it before continuing.
   - Scan existing codebase patterns using targeted `grep_search` and `read_file` (max 2-3 relevant files).
   - Check `proposal.md` if present in `context_files`: decisions it lists as taken are restated for a single confirmation, only open questions and newly found gaps are asked, and a taken decision that contradicts the Constitution or code is raised as a question with a recommendation.
 
@@ -90,7 +91,7 @@ content: |
 
     e. **Repeat Loop** until all required artifacts are complete.
 
-    f. **Module Delta (`medium`, `large`, `complex` only; `small` skips):** After requirements (and design when required) and before `tasks.md`, write one `.specforce/specs/<slug>/deltas/<module>.md` per affected module (lowercase hyphenated module name), with `## ADDED` (provisional `[NEW:<key>]` per item plus full text), `## MODIFIED` (existing identifier plus the COMPLETE replacement block, including every scenario of a use case) and `## REMOVED` (identifiers only) sections. Keep delta text behavioral. If no module behavior changes, set `delta.impact: none` in `spec.yaml`, write NO delta documents, and do NOT run `specforce spec delta seal` (it fails without delta documents); verify with `specforce spec delta check <slug>` (expect `none`). Otherwise, only run `specforce spec delta seal` when delta documents were written: run `specforce spec delta seal <slug>`. Then make `tasks.md` cover every delta item, and list each delta (module, added/modified/removed counts) or "no module impact" in the final summary.
+    f. **Module Delta (`medium`, `large`, `complex` only; `small` skips):** After requirements (and design when required) and before `tasks.md`, write one `.specforce/specs/<slug>/deltas/<module>.md` per affected module (lowercase hyphenated module name), with `## ADDED` (provisional `[NEW:<key>]` per item plus full text), `## MODIFIED` (existing identifier plus the COMPLETE replacement block) and `## REMOVED` (identifiers only) sections. Deltas carry rule blocks only: legacy use cases may be modified or removed, never added (`delta check` reports an ADDED use-case block as invalid). Keep delta text behavioral. If no module behavior changes, set `delta.impact: none` in `spec.yaml`, write NO delta documents, and do NOT run `specforce spec delta seal` (it fails without delta documents); verify with `specforce spec delta check <slug>` (expect `none`). Otherwise, only run `specforce spec delta seal` when delta documents were written: run `specforce spec delta seal <slug>`. Then make `tasks.md` cover every delta item, and list each delta (module, added/modified/removed counts) or "no module impact" in the final summary.
 
   ---
 

@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -325,3 +326,45 @@ func TestRegistryListForTypeAndSize(t *testing.T) {
 }
 
 
+
+func TestRegistry_LeanSpecTemplates(t *testing.T) {
+	registry, err := NewRegistry(os.DirFS("../agent/artifacts/spec"))
+	if err != nil {
+		t.Fatalf("NewRegistry failed: %v", err)
+	}
+	text := func(name string) string {
+		t.Helper()
+		art, ok := registry.Get(name)
+		if !ok {
+			t.Fatalf("artifact %q not found", name)
+		}
+		return art.Instruction + "\n" + art.Template
+	}
+	check := func(name string, present, absent []string) {
+		t.Helper()
+		body := text(name)
+		for _, s := range present {
+			if !strings.Contains(body, s) {
+				t.Errorf("%s: expected to contain %q", name, s)
+			}
+		}
+		for _, s := range absent {
+			if strings.Contains(body, s) {
+				t.Errorf("%s: expected NOT to contain %q", name, s)
+			}
+		}
+	}
+
+	check("tasks",
+		[]string{"[!]", "[/]", "[x]", "at least one scenario cited"},
+		[]string{"Pre-emptive Mitigations", "**State:**", "[PENDING]"})
+	check("design",
+		[]string{"security.md", "three or more components", "erDiagram", "state machine", "points to the contract", "real surface"},
+		[]string{"graph TB\n      User((User))", "User((User))", "Response (200 OK)", "Unique index on `email`", "`status` column"})
+	check("bug-design",
+		[]string{"-> SymbolName", "Why:"},
+		[]string{"Proposed Fix", "Regression Strategy", "```go", "Performance:", "Compatibility:"})
+	check("bug-requirements",
+		[]string{"## 0. Review Brief", "## 1. Reproduction Steps", "## 2. Root Cause", "## 3. Acceptance Criteria (Regression Tests)", "## 4. Constraints", "file -> symbol", "never line numbers", "/spf:discovery", "halt"},
+		[]string{"Issue Description", "Evidence & Observations", "internal/parser/engine.go:124"})
+}

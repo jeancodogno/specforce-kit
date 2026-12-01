@@ -89,7 +89,7 @@ func ValidateTasksReport(ctx context.Context, projectRoot, slug string) (TaskVal
 	var currentTask *taskBlock
 
 	phaseRegex := regexp.MustCompile(`^### Phase (\d+): (.*)$`)
-	taskRegex := regexp.MustCompile(`^(#{4}|- \[[ xX/]?\]) (T(\d+)\.(\d+)): (.*)$`)
+	taskRegex := regexp.MustCompile(`^(#{4}|- \[[ xX/!]?\]) (T(\d+)\.(\d+)): (.*)$`)
 
 	for i, line := range lines {
 		if err := ctx.Err(); err != nil {
@@ -455,7 +455,7 @@ func updateTaskMetadataLogs(projectRoot, slug, newStatus string, uniqueTaskIDs [
 
 func updateTaskBlockContent(taskBlockContent, taskID, newStatus string) (string, error) {
 	// 1. Check for checklist header in the block
-	checklistHeaderRegex := regexp.MustCompile(fmt.Sprintf(`(?m)^- \[[ xX/]?\] %s: .*$`, regexp.QuoteMeta(taskID)))
+	checklistHeaderRegex := regexp.MustCompile(fmt.Sprintf(`(?m)^- \[[ xX/!]?\] %s: .*$`, regexp.QuoteMeta(taskID)))
 	checklistMatch := checklistHeaderRegex.FindStringIndex(taskBlockContent)
 
 	// 2. Check for state line in the block
@@ -496,7 +496,7 @@ func findTaskBlock(content, taskID string) (int, int, error) {
 	classicHeaderRegex := regexp.MustCompile(fmt.Sprintf(`(?m)^#{3,4} %s: .*$`, regexp.QuoteMeta(taskID)))
 	classicMatches := classicHeaderRegex.FindAllStringIndex(content, -1)
 
-	checklistHeaderRegex := regexp.MustCompile(fmt.Sprintf(`(?m)^- \[[ xX/]?\] %s: .*$`, regexp.QuoteMeta(taskID)))
+	checklistHeaderRegex := regexp.MustCompile(fmt.Sprintf(`(?m)^- \[[ xX/!]?\] %s: .*$`, regexp.QuoteMeta(taskID)))
 	checklistMatches := checklistHeaderRegex.FindAllStringIndex(content, -1)
 
 	var headerMatches [][]int
@@ -517,7 +517,7 @@ func findTaskBlock(content, taskID string) (int, int, error) {
 
 	// 2. Find the next task header or end of tasks section to define the block
 	// We must avoid stopping at a redundant header for the SAME task ID (e.g. checklist under classic)
-	nextBoundaryRegex := regexp.MustCompile(`(?m)^(?:#{3,4}|- \[[ xX/]?\]) (?:T[\d.]+|Phase [\d.]+): `)
+	nextBoundaryRegex := regexp.MustCompile(`(?m)^(?:#{3,4}|- \[[ xX/!]?\]) (?:T[\d.]+|Phase [\d.]+): `)
 	allBoundaries := nextBoundaryRegex.FindAllStringIndex(content[headerEnd:], -1)
 
 	blockEnd := len(content)
@@ -546,6 +546,8 @@ func mapStatusToCheckbox(status string) string {
 		return "x"
 	case "in-progress":
 		return "/"
+	case "failed":
+		return "!"
 	case "pending":
 		return " "
 	default:

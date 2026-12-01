@@ -79,30 +79,45 @@ func blockText(t *testing.T, moduleSrc, id string) string {
 func TestParseDelta(t *testing.T) {
 	data := "# Delta: sample\n## ADDED\n- [NEW:delta-check] Full rule text\n  - sub\n### [NEW:us-gate] Gate title\n- **Scenario:** s1\n- **Scenario:** s2\n## MODIFIED\n- `[BR-SPEC-03]` Replacement\n  - more\n### [US-SPEC-01] Use case changed\n- **Scenario:** A\n```\n- [BR-SPEC-77] fenced\n```\n## REMOVED\n- [BR-SPEC-07]\n- [US-SPEC-02]\n"
 	items, problems := ParseDelta([]byte(data))
-	if len(problems) != 0 {
-		t.Fatalf("unexpected problems: %v", problems)
+	want := "ADDED [NEW:us-gate]: new use-case blocks are not accepted; record behavior as a rule block"
+	if len(problems) != 1 || problems[0] != want {
+		t.Fatalf("expected only the ADDED use-case problem, got %v", problems)
 	}
-	if len(items) != 6 {
-		t.Fatalf("expected 6 items, got %d: %+v", len(items), items)
+	if len(items) != 5 {
+		t.Fatalf("expected 5 items, got %d: %+v", len(items), items)
 	}
 	if it := items[0]; it.Op != DeltaOpAdded || it.Key != "NEW:delta-check" || it.Kind != "BR" || it.ID != "" || !strings.Contains(it.Text, "- sub") {
 		t.Errorf("bad ADDED bullet: %+v", it)
 	}
-	if it := items[1]; it.Op != DeltaOpAdded || it.Key != "NEW:us-gate" || it.Kind != "US" || !strings.Contains(it.Text, "s2") {
-		t.Errorf("bad ADDED heading: %+v", it)
-	}
-	if it := items[2]; it.Op != DeltaOpModified || it.ID != "BR-SPEC-03" || it.Kind != "BR" || !strings.Contains(it.Text, "more") {
+	if it := items[1]; it.Op != DeltaOpModified || it.ID != "BR-SPEC-03" || it.Kind != "BR" || !strings.Contains(it.Text, "more") {
 		t.Errorf("bad MODIFIED bullet: %+v", it)
 	}
-	if it := items[3]; it.Op != DeltaOpModified || it.ID != "US-SPEC-01" || it.Kind != "US" || strings.Contains(it.Text, "BR-SPEC-77") == false {
+	if it := items[2]; it.Op != DeltaOpModified || it.ID != "US-SPEC-01" || it.Kind != "US" || strings.Contains(it.Text, "BR-SPEC-77") == false {
 		// fenced content stays inside the block text but is not an item
 		t.Errorf("bad MODIFIED heading: %+v", it)
 	}
-	if it := items[4]; it.Op != DeltaOpRemoved || it.ID != "BR-SPEC-07" || it.Text != "" {
+	if it := items[3]; it.Op != DeltaOpRemoved || it.ID != "BR-SPEC-07" || it.Text != "" {
 		t.Errorf("bad REMOVED: %+v", it)
 	}
-	if it := items[5]; it.Op != DeltaOpRemoved || it.ID != "US-SPEC-02" || it.Kind != "US" {
+	if it := items[4]; it.Op != DeltaOpRemoved || it.ID != "US-SPEC-02" || it.Kind != "US" {
 		t.Errorf("bad REMOVED: %+v", it)
+	}
+}
+
+func TestParseDelta_UseCaseAdditions(t *testing.T) {
+	added := "## ADDED\n### [NEW:flow] New flow\n- **Scenario:** x\n"
+	items, problems := ParseDelta([]byte(added))
+	if len(items) != 0 || len(problems) != 1 || problems[0] != "ADDED [NEW:flow]: new use-case blocks are not accepted; record behavior as a rule block" {
+		t.Errorf("ADDED use case must be rejected, got items=%+v problems=%v", items, problems)
+	}
+	items, problems = ParseDelta([]byte("## ADDED\n- [NEW:rule] A rule.\n"))
+	if len(items) != 1 || len(problems) != 0 {
+		t.Errorf("ADDED rule must be accepted, got items=%+v problems=%v", items, problems)
+	}
+	legacy := "## MODIFIED\n### [US-SPEC-01] Legacy\n- **Scenario:** A\n## REMOVED\n- [US-SPEC-02]\n"
+	items, problems = ParseDelta([]byte(legacy))
+	if len(items) != 2 || len(problems) != 0 {
+		t.Errorf("MODIFIED/REMOVED legacy use cases must be accepted, got items=%+v problems=%v", items, problems)
 	}
 }
 

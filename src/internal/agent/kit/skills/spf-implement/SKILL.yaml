@@ -21,6 +21,7 @@ content: |
     - `in-progress` tasks were interrupted: report them to the user, inspect the affected code, and re-batch them as pending.
     - `failed` tasks: ask the user via the interactive question tool with the options retry, revise the spec via `/spf:spec`, or stop.
     - If no pending tasks remain, skip straight to Step 4.
+  - **Not-applicable guard:** If `specforce constitution status --json` shows `not_applicable: true` for a document whose domain the roadmap touches, HALT. Tell the owner the document is marked not applicable, quoting the reason, and recommend running `spf.constitution` to create it before continuing.
   - **Analyze JSON & Create Execution Batches:**
     Group pending tasks (where `state` is not `finished` or `x`) into logical **Batches**:
     - **Parallel Batches:** Combine tasks that the JSON explicitly marks as parallelizable.

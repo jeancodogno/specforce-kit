@@ -1,26 +1,36 @@
 description: "Authentication, authorization, roles, permissions, privacy, and data protection rules."
 instruction: |
-  Generate the Security document strictly using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework. Do not output any placeholder text; replace all sections with concrete project decisions.
-  
-  Adhere to the following rules for each section:
-  
-  1. Identity & Access Control:
-     - Define the exact Authentication strategy (e.g., JWT with RS256, Session cookies, OAuth2).
-     - Define the token/session lifecycle (e.g., Access tokens expire in 15m, Refresh in 7d).
-     - Specify the Authorization model (e.g., RBAC, ABAC) and the strict rule for tenant isolation to prevent IDOR (Insecure Direct Object Reference).
-  
-  2. Data Protection & Cryptography:
-     - Specify encryption standards for Data at Rest (e.g., AES-256) and Data in Transit (e.g., TLS 1.3).
-     - Explicitly define how application secrets MUST be managed (e.g., strictly via environment variables or a Secret Manager).
-  
-  3. Auditing & Logging:
-     - List the specific events that MUST trigger a security audit log (e.g., authentication failures, permission modifications, data exports).
-     - Define the masking policy to ensure PII (Personally Identifiable Information) or passwords never leak into logs.
-  
-  4. AI Security Constraints (CRITICAL FOR SDD):
-     - Mandate that the AI MUST NEVER hardcode passwords, API keys, or dummy tokens in any generated file.
-     - Mandate that the AI MUST ALWAYS use parameterized queries or the official project ORM to prevent SQL Injection. No raw string concatenation for SQL is allowed.
-     - Mandate that all inputs MUST be validated at the boundary and all outputs encoded to prevent XSS.
+  Generate the Security document using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework.
+
+  Never invent facts. Values only the owner knows (product name, persona, compliance regime, service level, team roles) are asked, never proposed as fact. For any other choice, offer 2-3 options with trade-offs and a recommendation tied to this project. A point the owner defers is left out of the body and listed under a final `## Open Decisions` section as `- **Topic:** reason.` Omit that section when it is empty.
+
+  If the owner confirms this document does not apply, write a stub instead: frontmatter `status: not_applicable` with a required `reason`, and a one-line body.
+
+  Anti-generic writing: write short, concrete, project-specific sentences. No marketing adjectives, filler or hype verbs. No rule without a concrete subject. Do not copy example text from the template.
+
+  Apply the decision filter: keep a line only if it (1) is a decision with a plausible rejected alternative, (2) is not discoverable from the code or configuration, (3) is not a generic practice a capable agent already follows, and (4) stays true for future features. A line that fails any question is left out without asking the owner. Keep each rule in one owning document; other documents reference it instead of restating it. For a part of the product not built yet, keep only its invariant and leave the detail (event names, metric lists, log fields, formats) to that part's feature specification. A section with no project decision is omitted, not filled. Scan evidence (file and line locations) is for the conversation with the owner and is never copied into the document. Aim for about 60 lines (advisory, never blocking).
+
+  Counter-example, not this: "Validate all inputs and follow OWASP."; this instead: "Every repository query takes the tenant ID from the session, never from the request body."
+
+  ## Scan Checklist
+  Before asking questions, read the repository and report what it already shows, with an example location for each finding. When the code mixes approaches, report the share of each and let the owner choose the rule.
+  - The auth mechanism in use (sessions, tokens, API keys, none).
+  - Role and permission checks, and where they run.
+  - The secret loading (environment variables, files, secret manager).
+  - Logging of sensitive data (passwords, tokens, personal data in log calls).
+  - The input validation at the boundaries.
+
+  ## Sections
+  1. Identity & Access Control: the authentication strategy, token or session lifecycle, authorization model, and the rule that prevents access to another tenant's or user's records (IDOR). Lifetimes and compliance requirements come from the owner.
+  2. Data Protection & Cryptography: protection of data in transit and at rest, and how secrets are managed.
+  3. Auditing & Logging: the events that must produce an audit log, and the masking policy that keeps passwords and personal data out of logs.
+
+  ## Opt-in Generic Block
+  This is an opt-in block. Ask the owner once for this document whether to include the generic block below; the default is do not include. Owner accepts → write it as offered. Owner declines or does not answer → no block and no placeholder for it.
+  Block `## AI Security Constraints`:
+  - The AI MUST NEVER hardcode passwords, API keys, or dummy tokens in any generated file.
+  - The AI MUST ALWAYS use parameterized queries or the project's query layer. Raw string concatenation for queries is forbidden.
+  - All inputs MUST be validated at the boundary, and outputs encoded for their context.
 
   CRITICAL: The final output must be pure Markdown, ready to be saved as `security.md`.
 template: |
@@ -31,17 +41,15 @@ template: |
   - **Token/Session Lifecycle:**
   - **Authorization Model:**
   - **Tenant Isolation (IDOR Prevention):**
-  
+
   ## Data Protection & Cryptography
   - **Data in Transit:**
   - **Data at Rest:**
   - **Secret Management:**
-  
+
   ## Auditing & Logging
   - **Auditable Events:**
   - **Log Sanitization & PII:**
-  
-  ## AI Security Constraints
-  - The AI MUST NEVER hardcode passwords, tokens, or API keys in the source code. All secrets MUST be mocked via environment variables.
-  - The AI MUST ALWAYS use parameterized queries or the framework's native ORM/QueryBuilder. Raw SQL string concatenation is strictly forbidden.
-  - The AI MUST strictly validate all API and Controller inputs using the framework's validator before any domain logic execution.
+
+  ## Open Decisions
+  - **Topic:** reason the owner deferred it.

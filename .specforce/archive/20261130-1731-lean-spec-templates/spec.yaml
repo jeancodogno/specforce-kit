@@ -1,0 +1,138 @@
+slug: 20261130-1731-lean-spec-templates
+name: 20261130-1731-lean-spec-templates
+type: feature
+size: medium
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-11-30T20:41:47.10617161Z
+              completed_at: 2026-11-30T20:42:54.151836456Z
+    T1.2:
+        sessions:
+            - started_at: 2026-11-30T20:41:47.106173081Z
+              completed_at: 2026-11-30T20:42:54.151836979Z
+    T2.1:
+        sessions:
+            - started_at: 2026-11-30T20:42:54.216405303Z
+              completed_at: 2026-11-30T20:44:41.038431991Z
+    T2.2:
+        sessions:
+            - started_at: 2026-11-30T20:42:54.216405898Z
+              completed_at: 2026-11-30T20:44:41.03843236Z
+    T2.3:
+        sessions:
+            - started_at: 2026-11-30T20:42:54.216406078Z
+              completed_at: 2026-11-30T20:44:41.038432515Z
+    T2.4:
+        sessions:
+            - started_at: 2026-11-30T20:42:54.216406236Z
+              completed_at: 2026-11-30T20:44:41.038432666Z
+delta:
+    impact: modules
+    modules:
+        - module: spec-management
+          id_map:
+            NEW:failed-checkbox: BR-SPEC-18
+            NEW:lean-spec-templates: BR-SPEC-19
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-11-30T20:45:53Z
+    criteria:
+        - id: US-1.a
+          scenario: Inventory points to contract
+          evidence: design.yaml inventory note
+          verdict: PASSED
+        - id: US-1.b
+          scenario: AuthZ references security.md
+          evidence: design.yaml rule 8 and Contract AuthZ field
+          verdict: PASSED
+        - id: US-1.c
+          scenario: Task cites recorded decision
+          evidence: tasks.yaml rule 2
+          verdict: PASSED
+        - id: US-2.a
+          scenario: Contract in real surface terms
+          evidence: design.yaml rule 3, Surface/Input/Output/Errors
+          verdict: PASSED
+        - id: US-2.b
+          scenario: Diagram only for 3+ components, entities or states
+          evidence: design.yaml rule 2
+          verdict: PASSED
+        - id: US-2.c
+          scenario: Otherwise no diagram, no justification
+          evidence: design.yaml rule 2
+          verdict: PASSED
+        - id: US-2.d
+          scenario: Persistence only non-deducible
+          evidence: design.yaml rule 7
+          verdict: PASSED
+        - id: US-3.a
+          scenario: No Pre-emptive Mitigations
+          evidence: S2 prints 0
+          verdict: PASSED
+        - id: US-3.b
+          scenario: No State line
+          evidence: 'grep State: on tasks artifact = 0'
+          verdict: PASSED
+        - id: US-3.c
+          scenario: Check exercises cited scenario (guidance)
+          evidence: tasks.yaml rule 5
+          verdict: PASSED
+        - id: US-3.d
+          scenario: Legacy roadmap works
+          evidence: 'temp project: State + Mitigations parsed, update failed -> [FAILED]'
+          verdict: PASSED
+        - id: US-4.a
+          scenario: Bug requirements shape
+          evidence: bug-requirements.yaml template
+          verdict: PASSED
+        - id: US-4.b
+          scenario: Root cause cause/evidence/file->symbol
+          evidence: bug-requirements rule 3
+          verdict: PASSED
+        - id: US-4.c
+          scenario: Repro ends at trigger
+          evidence: bug-requirements rule 2
+          verdict: PASSED
+        - id: US-4.d
+          scenario: Bug design lean
+          evidence: S3 prints 0; bug-design rules 1-3
+          verdict: PASSED
+        - id: US-5.a
+          scenario: failed writes [!] and reports FAILED
+          evidence: real binary round trip; TestUpdateTaskStatus_FailedChecklistMark
+          verdict: PASSED
+        - id: US-5.b
+          scenario: Hand-written [!] read as failed
+          evidence: TestGetImplementationStatus_FailedHandWrittenMark
+          verdict: PASSED
+        - id: US-5.c
+          scenario: Failed then recovered
+          evidence: '[ ] -> [/] -> [x] round trip; TestUpdateTaskStatus_FailedThenRecovered'
+          verdict: PASSED
+        - id: S1
+          scenario: go test -run Failed
+          evidence: 3 tests pass
+          verdict: PASSED
+        - id: S2
+          scenario: tasks artifact Mitigations count
+          evidence: "0"
+          verdict: PASSED
+        - id: S3
+          scenario: bug-design Proposed Fix count
+          evidence: "0"
+          verdict: PASSED
+        - id: ADDED NEW:failed-checkbox
+          scenario: delta item
+          evidence: US-5 rows
+          verdict: PASSED
+        - id: ADDED NEW:lean-spec-templates
+          scenario: delta item
+          evidence: US-1..4 rows
+          verdict: PASSED
+    findings:
+        - title: State line overrides [!] when both present
+          detail: A mixed task shows the State value; consistent with State keeping its meaning.
+        - title: Unknown marks drop tasks silently
+          detail: '[?] or [!] without a space are not parsed as tasks; pre-existing behavior.'

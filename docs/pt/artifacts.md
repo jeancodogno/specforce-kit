@@ -14,9 +14,23 @@ A **Constituição** fica na pasta `.specforce/docs/` do seu projeto. Ela conté
 - **`security.md`**: autorização, papéis, permissões e proteção de dados.
 - **`engineering.md`**: padrões de código, estratégia de testes e diretrizes de refatoração.
 - **`governance.md`**: regras de ciclo de vida, responsabilidades e limites da IA.
-- **`modules/<module>.md`**: especificações vivas de cada domínio (regras de negócio, casos de uso, superfícies públicas), atualizadas no momento do arquivamento a partir dos deltas das especificações.
+- **`modules/<module>.md`**: especificações vivas de cada domínio, atualizadas no momento do arquivamento a partir dos deltas das especificações.
 
 Os documentos não são carregados todos de uma vez: o agente lê os que são relevantes para a tarefa em questão.
+
+**Autoria guiada.** Quando `spf.constitution` trabalha em uma base de código existente, ele primeiro examina o código em busca do que já está estabelecido (por exemplo direção de dependências, organização dos testes, tratamento de erros) e mostra cada achado com um exemplo `path:line`. Depois faz uma entrevista em rodadas curtas de no máximo 4 perguntas, com opções e uma recomendação. Os pontos que você adia ficam em `## Open Decisions` no documento.
+
+**Documentos que não se aplicam.** Se um documento não faz sentido para o projeto (por exemplo `ui-ux.md` em uma CLI sem interface), `spf.constitution` propõe marcá-lo como não se aplica e registra o motivo. O arquivo contém apenas um stub de uma linha com `status: not_applicable`. `spf.spec` e `spf.implement` param quando uma feature toca um domínio marcado como não se aplica e recomendam criar o documento antes.
+
+**Documentos enxutos.** Cada documento mantém apenas o que passa pelo filtro de decisão: uma decisão com uma alternativa rejeitada plausível, que não se deduz do código, que não é uma prática genérica que um agente capaz já segue e que continua válida para funcionalidades futuras. Seções sem decisão são omitidas. Conteúdo genérico (por exemplo restrições de código para IA ou uma política SemVer) é um bloco opcional: o `spf.constitution` pergunta uma vez por documento e, por padrão, não o inclui.
+
+**Módulos enxutos.** A especificação viva de um módulo tem as seções Scope, Invariants (blocos de regras com um `Why:`), Contracts, Decisions e uma seção opcional Pitfalls. Módulos legados com casos de uso continuam funcionando e são migrados quando o arquivamento os altera.
+
+**Arquivamento que poda.** O `spf.archive` responde por padrão "None required" para a Constituição. Ele transforma um bug em regra apenas quando pode se repetir e nenhum teste ou lint pode evitá-lo, propõe condensar ou remover conteúdo obsoleto, duplicado ou genérico nos documentos que altera e aplica as mudanças somente com a sua confirmação. Os limites de tamanho (cerca de 60 linhas por documento principal, 80 por módulo) são orientativos e nunca bloqueiam.
+
+**Lean review (revisão enxuta).** Peça ao `spf.constitution` para revisar, reduzir ou limpar a constituição e ele executa uma lean review sobre todos os documentos principais e módulos. Para cada documento, mostra primeiro uma proposta que marca os itens como Keep, Shrink ou Remove, cada um com um motivo de uma linha tirado do filtro de decisão. Duas regras do filtro importam aqui: uma regra que já pertence a outro documento é referenciada, não repetida, e de uma parte ainda não construída só se mantém o invariante, deixando o detalhe para a especificação dessa funcionalidade. Regras de módulo referenciadas pelo delta de uma especificação ativa são sempre mantidas, módulos legados passam para o formato enxuto de módulo e documentos com alterações sem commit são sinalizados para você escolher revisar por cima, pular ou parar. As propostas vêm em rodadas de no máximo quatro documentos, só os itens confirmados são aplicados (seguindo as regras de emenda da sua governance, como incrementar a versão), um documento sem mudanças é informado como já enxuto e o resumo mostra a contagem de linhas antes e depois. Especificações e material arquivado nunca são editados.
+
+`ui-ux.md` segue o formato [DESIGN.md](https://github.com/google-labs-code/design.md): tokens de design no frontmatter e as regras visuais no corpo, para que ferramentas de design possam lê-lo.
 
 ## 2. O pacote da especificação (`.specforce/specs/<timestamp>-<slug>/`)
 
@@ -51,8 +65,8 @@ Toda especificação tem um tamanho, escolhido na criação (`specforce spec ini
 
 Uma especificação criada com `--type bug` usa as variantes de bug dos artefatos de planejamento, a partir dos templates `bug-requirements` e `bug-design`:
 
-- **Requisitos (`bug-requirements`)**: um Review Brief curto, descrição do problema, evidências (logs, erros), passos concretos de reprodução, uma análise de causa raiz baseada em evidências e critérios de aceitação de regressão (`[FIX-x]`) escritos como cenários de uma linha identificados por letra. Quando a causa raiz não está estabelecida, o agente para e pergunta ou recomenda o `spf.discovery` em vez de adivinhar.
-- **Design (`bug-design`)**: os caminhos de código a alterar, a estratégia de regressão e os efeitos colaterais.
+- **Requisitos (`bug-requirements`)**: um Review Brief curto (o item Fix inclui o impacto), passos concretos de reprodução que terminam na ação que dispara o bug, uma causa raiz baseada em evidências (causa, prova e localização `file -> symbol`, nunca números de linha) e critérios de aceitação de regressão (`[FIX-x]`) escritos como cenários de uma linha identificados por letra, além de restrições opcionais. Quando a causa raiz não está estabelecida, o agente para e pergunta ou recomenda o `spf.discovery` em vez de adivinhar.
+- **Design (`bug-design`)**: os caminhos de código a alterar como `[Arquivo] -> Símbolo` com um `Why:` opcional de uma linha, e efeitos colaterais só quando há risco real. Sem trechos de código nem estratégia de regressão.
 - **Roadmap**: a primeira tarefa é um teste de regressão que falha antes da correção (uma tarefa `[RED]`). Nenhuma tarefa de correção pode vir antes dela.
 
 Os arquivos mantêm os nomes de sempre (`requirements.md`, `design.md`, `tasks.md`).
@@ -67,6 +81,7 @@ Cada tarefa em `tasks.md` é um item de checklist cujo título começa com um ve
 - **`**Acceptance Check:**`**: um único comando não interativo ou cenário de teste com um resultado esperado observável. Critérios que exigem julgamento humano são reescritos ou sinalizados como não verificáveis.
 
 Regras:
+- A marca do checkbox indica o progresso: `[ ]` pendente, `[/]` em andamento, `[x]` concluída, `[!]` falhou. Não há uma linha `**State:**` separada.
 - Toda tarefa altera pelo menos um arquivo do produto ou artefato. Tarefas apenas de verificação (rodar a suíte completa, uma execução de smoke, uma checagem de build) são proibidas: isso pertence à etapa de QA independente e aos hooks `on_all_tasks_finished`.
 - As verificações black-box ficam em uma seção não executável `## 3. Black-box Scenarios` após as fases de tarefas, nunca como tarefas. Cada cenário (`S1`, `S2`...) se vincula a um requisito e informa um comando e seu resultado esperado. A seção é obrigatória para `large` e `complex`, opcional para especificações `medium` que produzem um artefato executável, e omitida em `small`.
 - `specforce spec status` mostra avisos não bloqueantes para tarefas que contêm blocos de código ou citam mais de três caminhos de arquivo.
@@ -75,7 +90,7 @@ Regras:
 
 A partir de `medium`, uma especificação deve declarar, antes da implementação, como ela altera as especificações vivas dos módulos em `.specforce/docs/modules/`:
 
-- **Documentos de delta**: um `deltas/<module>.md` por módulo afetado, com seções `## ADDED`, `## MODIFIED` e `## REMOVED` contendo blocos completos. Novas regras e casos de uso usam chaves provisórias `NEW:<key>`; os identificadores finais são alocados no momento do arquivamento.
+- **Documentos de delta**: um `deltas/<module>.md` por módulo afetado, com seções `## ADDED`, `## MODIFIED` e `## REMOVED` contendo blocos completos. Os deltas só adicionam blocos de regras (casos de uso legados podem ser modificados ou removidos, nunca adicionados). Novas regras usam chaves provisórias `NEW:<key>`; os identificadores finais são alocados no momento do arquivamento.
 - **Sem impacto**: quando nenhum módulo muda, a especificação declara `delta.impact: none` no `spec.yaml`.
 - **Selo**: `specforce spec delta seal <slug>` registra impressões digitais dos blocos que o delta modifica ou remove. Se outra especificação alterar o mesmo bloco depois, a verificação do delta reporta um conflito e o delta precisa ser refeito com base no módulo atual e selado de novo.
 - **Estados** reportados por `specforce spec delta check <slug>`:

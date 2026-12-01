@@ -1,4 +1,4 @@
-description: "Technical blueprint, data models, API contracts, and file inventory."
+description: "Technical blueprint, data models, contracts, and file inventory."
 dependency: requirements
 instruction: |
   DETERMINISM MANDATE: Every technical decision and implementation step MUST be concrete. Use of 'TBD', 'To be defined', or placeholders is strictly forbidden. The design MUST be actionable by an AI agent with zero access to the previous conversation history.
@@ -6,12 +6,14 @@ instruction: |
   Generate a deterministic technical blueprint based on the Requirements document. Adhere strictly to the following execution rules for SELF-CONTAINMENT:
 
   1. **Zero Philosophy:** DO NOT debate alternatives or add a dedicated rationale section. Your output must be a strict, actionable blueprint. A contract or an inventory entry MAY carry one one-line `Why:` for a non-obvious technical decision; omit it when the decision has no real alternative.
-  2. **Visual Architecture:** You MUST generate a Mermaid.js diagram (`graph TB` or `erDiagram`) representing the data flow or persistence model.
-  3. **Strict API Contracts:** API Contracts MUST be exact, including HTTP methods, JSON payload structures, and expected HTTP status codes. This is critical for downstream Developer TDD.
+  2. **Conditional Diagram:** Draw a Mermaid.js diagram ONLY for a flow across three or more components (`graph TB`), related data entities (`erDiagram`) or a state machine (`stateDiagram-v2`). Otherwise omit the Architecture Blueprint section entirely, with no placeholder and no justification. Never add a generic example diagram.
+  3. **Contract in the Real Surface's Terms:** Write the contract in the terms of the surface the change actually touches: command flags, output and exit codes for a CLI; function signatures and errors for a library; fields and states for a screen; method, path, payload and status codes for an HTTP endpoint. It MUST be exact enough for downstream Developer TDD. When a design rule is recorded in the contract, the File & Component Inventory points to the contract and does not restate it.
   4. **Contextual Anchoring:** For existing systems, you MUST identify the specific code symbols (functions, structs, variables) that will be modified or extended. Use `[File/Path.ext] -> SymbolName` format. The design is the only artifact where code-symbol anchors are written; tasks reference it instead.
   5. **Standardized Inventory:** The File & Component Inventory must use explicit file paths and map core responsibilities clearly.
-  6. **Conditional Omission:** If the `lens` is "UI-heavy" and requires no backend changes, you MUST completely delete the `Persistence` and `API` sections. Do not leave placeholders.
-  7. **Surface Blueprint (UI-Heavy):** You MUST visualize the core UI surface (Web, TUI, etc.) using ASCII wireframes (Ghost Protocol style: thin borders, 80-char width).
+  6. **Conditional Omission:** If the `lens` is "UI-heavy" and requires no backend changes, you MUST completely delete the `Persistence` and `Contract` sections. Do not leave placeholders.
+  7. **Persistence Only When Not Deducible:** Record only what cannot be deduced from the code (a new entity, a migration, a non-obvious constraint). Omit the section otherwise.
+  8. **Authorization:** When the design touches authorization, reference the project's security rules (`.specforce/docs/security.md`) and state only what changes.
+  9. **Surface Blueprint (UI-Heavy):** You MUST visualize the core UI surface (Web, TUI, etc.) using ASCII wireframes (Ghost Protocol style: thin borders, 80-char width).
 template: |
   ---
   slug: {FEATURE_SLUG}
@@ -21,36 +23,29 @@ template: |
   # Technical Design: {FEATURE_NAME}
 
   ## 1. Architecture Blueprint
-  *A visual representation of the data flow or entity relationships for this feature.*
+  *(Render this section ONLY for a flow across three or more components, related data entities or a state machine. Otherwise omit it entirely).*
 
   ```mermaid
-  graph TB
-      User((User)) --> UI[Frontend]
-      UI --> API[API Layer]
-      API --> Domain[Domain Logic]
-      Domain --> DB[(Database)]
+  [graph TB | erDiagram | stateDiagram-v2 — drawn from this feature's real components, entities or states]
   ```
 
   ## 2. Persistence & Data Modeling
-  *(Render this section ONLY if the database schema is changing. Otherwise, omit entirely).*
-  - **Schema Changes:** [e.g., Add `status` column to `users` table].
-  - **Indexes & Constraints:** [e.g., Unique index on `email`].
+  *(Render this section ONLY for what cannot be deduced from the code. Otherwise omit entirely).*
+  - **Schema Changes:** [New entity, field or migration].
+  - **Constraints:** [Only non-obvious indexes or constraints].
 
-  ## 3. API & Interfaces (The Contract)
-  *(Render this section ONLY if new APIs or external contracts are created/modified. Otherwise, omit entirely).*
-  - **Endpoint:** `[METHOD] /api/path`
-  - **AuthZ / Roles:** [Who can access this endpoint?]
-  - **Request Payload:** [JSON structure or Query Params]
-  - **Response (200 OK):** [JSON structure]
-  - **Response (4xx/5xx):** [Error mapping]
+  ## 3. Contract
+  *(Render this section ONLY if a command, library function, screen or endpoint contract is created or modified. Otherwise omit entirely).*
+  *Write it in the real surface's terms: flags, output and exit codes (CLI); signatures and errors (library); fields and states (screen); method, path, payload and status codes (HTTP).*
+  - **Surface:** [Command, function, screen or endpoint]
+  - **Input:** [Flags, arguments, parameters or payload]
+  - **Output:** [Result, output format or response]
+  - **Errors:** [Exit codes, error values or error mapping]
+  - **AuthZ:** [Reference to security.md and only what changes; omit when authorization is untouched]
   - **Why:** [Optional one-line reason for a non-obvious decision]
 
   ## 4. File & Component Inventory
-  *The exact files that the Developer must create or modify. Map the core responsibility.*
-  
-  **Backend:**
-  - `[src/Domain/Path/File.ext]` -> [Core responsibility]
+  *The exact files that the Developer must create or modify. Map the core responsibility; for a rule already recorded in the contract, point to it instead of restating it.*
+
+  - `[src/Path/File.ext]` -> [Core responsibility]
     Why: [Optional one-line reason for a non-obvious decision]
-  
-  **Frontend:**
-  - `[src/components/Path/File.ext]` -> [Core responsibility]

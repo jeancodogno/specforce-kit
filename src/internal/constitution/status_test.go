@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -178,5 +179,149 @@ func runMissingDocsDirTest(t *testing.T, registry *Registry) {
 	}
 	if status.Found != 0 {
 		t.Errorf("expected 0 found, got %d", status.Found)
+	}
+}
+
+type applicabilityCase struct {
+	name       string
+	create     bool
+	content    string
+	wantExists bool
+	wantNA     bool
+	wantReason string
+	wantCount  int
+}
+
+func applicabilityCases() []applicabilityCase {
+	const reason = "Backend-only HTTP API; the project has no user interface."
+	longReason := strings.Repeat("x", 100*1024)
+	return []applicabilityCase{
+		{
+			name:       "valid stub",
+			create:     true,
+			content:    "---\nstatus: not_applicable\nreason: " + reason + "\n---\n\n# UI/UX\n\nNot applicable: " + reason + "\n",
+			wantExists: true,
+			wantNA:     true,
+			wantReason: reason,
+			wantCount:  1,
+		},
+		{
+			name:       "stub without reason",
+			create:     true,
+			content:    "---\nstatus: not_applicable\n---\n\n# UI/UX\n",
+			wantExists: true,
+		},
+		{
+			name:       "stub with empty reason",
+			create:     true,
+			content:    "---\nstatus: not_applicable\nreason: \"  \"\n---\n\n# UI/UX\n",
+			wantExists: true,
+		},
+		{
+			name:       "normal file with other frontmatter",
+			create:     true,
+			content:    "---\nstatus: active\nreason: whatever\n---\n\n# UI/UX\n",
+			wantExists: true,
+		},
+		{
+			name:       "old-format file without frontmatter",
+			create:     true,
+			content:    "# UI/UX\n\nSome content.\n",
+			wantExists: true,
+		},
+		{
+			name:       "BOM-prefixed stub",
+			create:     true,
+			content:    "\ufeff---\nstatus: not_applicable\nreason: " + reason + "\n---\n\n# UI/UX\n",
+			wantExists: true,
+			wantNA:     true,
+			wantReason: reason,
+			wantCount:  1,
+		},
+		{
+			name:       "stub with very long reason line",
+			create:     true,
+			content:    "---\nstatus: not_applicable\nreason: " + longReason + "\n---\n\n# UI/UX\n",
+			wantExists: true,
+			wantNA:     true,
+			wantReason: longReason,
+			wantCount:  1,
+		},
+		{name: "missing file"},
+	}
+}
+
+func findArtifact(t *testing.T, registry *Registry, slug string) Artifact {
+	t.Helper()
+	for _, art := range registry.List() {
+		if art.Slug == slug {
+			return art
+		}
+	}
+	t.Fatalf("%s artifact not found in registry", slug)
+	return Artifact{}
+}
+
+func writeApplicabilityFixture(t *testing.T, root string, art Artifact, tc applicabilityCase) {
+	t.Helper()
+	if !tc.create {
+		return
+	}
+	p := filepath.Join(root, art.Path)
+	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	if err := os.WriteFile(p, []byte(tc.content), 0644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+}
+
+func assertApplicability(t *testing.T, status ConstitutionStatus, name string, tc applicabilityCase) {
+	t.Helper()
+	var got *ArtifactStatus
+	for i := range status.Artifacts {
+		if status.Artifacts[i].Name == name {
+			got = &status.Artifacts[i]
+		}
+	}
+	if got == nil {
+		t.Fatalf("artifact %s not in status", name)
+	}
+	if got.Exists != tc.wantExists {
+		t.Errorf("Exists = %v, want %v", got.Exists, tc.wantExists)
+	}
+	if got.NotApplicable != tc.wantNA {
+		t.Errorf("NotApplicable = %v, want %v", got.NotApplicable, tc.wantNA)
+	}
+	if got.Reason != tc.wantReason {
+		t.Errorf("Reason = %q, want %q", got.Reason, tc.wantReason)
+	}
+	if status.NotApplicable != tc.wantCount {
+		t.Errorf("status.NotApplicable = %d, want %d", status.NotApplicable, tc.wantCount)
+	}
+	wantFound := 0
+	if tc.wantExists {
+		wantFound = 1
+	}
+	if status.Found != wantFound {
+		t.Errorf("Found = %d, want %d", status.Found, wantFound)
+	}
+}
+
+func TestGetStatusNotApplicable(t *testing.T) {
+	registry := getTestRegistry(t)
+	uiUX := findArtifact(t, registry, "ui-ux")
+
+	for _, tc := range applicabilityCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			writeApplicabilityFixture(t, tmpDir, uiUX, tc)
+
+			status, err := GetStatus(context.Background(), tmpDir, registry)
+			if err != nil {
+				t.Fatalf("GetStatus failed: %v", err)
+			}
+			assertApplicability(t, status, uiUX.Name, tc)
+		})
 	}
 }

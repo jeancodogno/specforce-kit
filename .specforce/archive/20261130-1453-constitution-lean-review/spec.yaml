@@ -1,0 +1,109 @@
+slug: 20261130-1453-constitution-lean-review
+name: 20261130-1453-constitution-lean-review
+type: feature
+size: medium
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-11-30T18:00:08.026282118Z
+              completed_at: 2026-11-30T18:01:00.506204348Z
+    T1.2:
+        sessions:
+            - started_at: 2026-11-30T18:00:08.026283016Z
+              completed_at: 2026-11-30T18:01:00.506204595Z
+    T2.1:
+        sessions:
+            - started_at: 2026-11-30T18:01:00.534473043Z
+              completed_at: 2026-11-30T18:02:29.238312206Z
+    T2.2:
+        sessions:
+            - started_at: 2026-11-30T18:01:00.534473289Z
+              completed_at: 2026-11-30T18:02:29.238312418Z
+    T2.3:
+        sessions:
+            - started_at: 2026-11-30T18:01:00.53447337Z
+              completed_at: 2026-11-30T18:02:29.238312508Z
+delta:
+    impact: modules
+    modules:
+        - module: constitution
+          id_map:
+            NEW:one-owner-unbuilt: BR-CONST-11
+            NEW:lean-review: BR-CONST-12
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-11-30T18:03:34Z
+    criteria:
+        - id: US-1.a
+          scenario: rule owned elsewhere is referenced
+          evidence: '''one owning document'' in all 7 served blueprints'
+          verdict: PASSED
+        - id: US-1.b
+          scenario: unbuilt part keeps only invariant
+          evidence: '''not built yet'' in all 7 served blueprints'
+          verdict: PASSED
+        - id: US-2.a
+          scenario: engineering gates line
+          evidence: one line, gates binding, suppression approval, no copied settings
+          verdict: PASSED
+        - id: US-2.b
+          scenario: ui-ux guide references tokens
+          evidence: references tokens by name, no repeated values, no example prompts
+          verdict: PASSED
+        - id: US-3.a
+          scenario: enter lean review
+          evidence: skill trigger review/shrink/clean up; core + every module
+          verdict: PASSED
+        - id: US-3.b
+          scenario: Keep/Shrink/Remove proposal
+          evidence: proposal before writing with filter reason
+          verdict: PASSED
+        - id: US-3.c
+          scenario: active delta block kept
+          evidence: spec list + delta check; Keep, never changed
+          verdict: PASSED
+        - id: US-3.d
+          scenario: legacy module to lean shape
+          evidence: same shape as archive migration
+          verdict: PASSED
+        - id: US-3.e
+          scenario: uncommitted changes
+          evidence: review on top, skip, or stop
+          verdict: PASSED
+        - id: US-3.f
+          scenario: rejected item unchanged
+          evidence: skill text
+          verdict: PASSED
+        - id: US-3.g
+          scenario: all Keep
+          evidence: already lean, not written
+          verdict: PASSED
+        - id: US-4.a
+          scenario: waves of at most 4
+          evidence: only confirmed applied
+          verdict: PASSED
+        - id: US-4.b
+          scenario: amendment rules
+          evidence: governance approval/version bump/date
+          verdict: PASSED
+        - id: US-4.c
+          scenario: summary
+          evidence: kept/shrunk/removed, lines before and after
+          verdict: PASSED
+        - id: S1
+          scenario: engineering no copied config
+          evidence: grep -c printed 0
+          verdict: PASSED
+        - id: S2
+          scenario: LeanReview tests
+          evidence: PASS
+          verdict: PASSED
+        - id: ADDED NEW:one-owner-unbuilt
+          scenario: delta item
+          evidence: US-1/US-2 evidence
+          verdict: PASSED
+        - id: ADDED NEW:lean-review
+          scenario: delta item
+          evidence: US-3/US-4 evidence
+          verdict: PASSED

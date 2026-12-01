@@ -1,41 +1,49 @@
 description: "Project lifecycle rules, amendment policies, ownership, review processes, and AI boundaries."
 instruction: |
-  Generate the Governance document strictly using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework. Do not output any placeholder text; replace all blank sections with concrete project decisions.
-  
-  Adhere to the following rules for each section:
-  
-  1. Versioning & Amendment:
-     - Keep the provided SemVer and Amendment process exactly as defined in the template. They are the core rules of the framework.
-  
-  2. Ownership & Review:
-     - Define the explicitly responsible Owner/Role for the constitution (e.g., "Lead Architect", "Core Engineering Team").
-     - Define the Review Cadence for the constitution (e.g., "Quarterly", "After every Major release").
-  
-  3. Agentic Authority & Boundaries (CRITICAL):
-     - Explicitly define what autonomous AI agents CAN do (e.g., "AI agents MAY draft new Specs and propose Constitution/Module updates").
-     - Explicitly define what AI agents CANNOT do without human approval (e.g., "AI agents MUST NOT modify ANY constitution file in .specforce/docs/ without explicit human approval and a version bump").
-     - Establish the protocol for when the AI detects a conflict between a prompt and the Constitution (e.g., "The AI MUST refuse the prompt and cite the violated Principle/Rule").
+  Generate the Governance document using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework.
+
+  Never invent facts. Values only the owner knows (product name, persona, compliance regime, service level, team roles) are asked, never proposed as fact. For any other choice, offer 2-3 options with trade-offs and a recommendation tied to this project. A point the owner defers is left out of the body and listed under a final `## Open Decisions` section as `- **Topic:** reason.` Omit that section when it is empty.
+
+  If the owner confirms this document does not apply, write a stub instead: frontmatter `status: not_applicable` with a required `reason`, and a one-line body.
+
+  Anti-generic writing: write short, concrete, project-specific sentences. No marketing adjectives, filler or hype verbs. No rule without a concrete subject. Do not copy example text from the template.
+
+  Apply the decision filter: keep a line only if it (1) is a decision with a plausible rejected alternative, (2) is not discoverable from the code or configuration, (3) is not a generic practice a capable agent already follows, and (4) stays true for future features. A line that fails any question is left out without asking the owner. Keep each rule in one owning document; other documents reference it instead of restating it. For a part of the product not built yet, keep only its invariant and leave the detail (event names, metric lists, log fields, formats) to that part's feature specification. A section with no project decision is omitted, not filled. Scan evidence (file and line locations) is for the conversation with the owner and is never copied into the document. Aim for about 60 lines (advisory, never blocking).
+
+  Counter-example, not this: "Changes are reviewed before merge."; this instead: "Constitution edits merge only with the owner's approval; agents may propose them in a spec but never commit them."
+
+  ## Scan Checklist
+  Before asking questions, read the repository and report what it already shows, with an example location for each finding. When the code mixes approaches, report the share of each and let the owner choose the rule.
+  - CONTRIBUTING and similar contributor docs.
+  - CI and release workflows.
+  - Hints of branch protection (required checks, protected branch names, merge rules in docs).
+  - CODEOWNERS and any other ownership files.
+
+  ## Sections
+  1. Ownership & Review: the owner of the constitution and the review cadence. Both come from the owner; CODEOWNERS may suggest a candidate to confirm.
+  2. Agentic Authority & Boundaries:
+     - What AI agents MAY do without approval (for example, draft specs and propose constitution or module updates).
+     - What AI agents MUST NOT do without human approval (for example, modify any file in `.specforce/docs/` without explicit approval and a version bump).
+     - The conflict protocol: when a prompt conflicts with the constitution, the AI MUST refuse and cite the violated rule.
+
+  ## Opt-in Generic Block
+  This is an opt-in block. Ask the owner once for this document whether to include the generic block below; the default is do not include. Owner accepts → write it as offered. Owner declines or does not answer → no block and no placeholder for it.
+  Block `## Versioning Policy (SemVer)` and `## Amendment Process`:
+  - MAJOR: breaking constitutional or architectural process change. MINOR: new principle or standard without breaking prior commitments. PATCH: clarifications and wording.
+  - Amendment: propose with rationale and impact, classify the SemVer impact, update all affected docs in `.specforce/docs/`, record the version bump and date in the document header.
 
   CRITICAL: The final output must be pure Markdown, ready to be saved as `governance.md`.
 template: |
   # Governance
 
-  ## Versioning Policy (SemVer)
-  - **MAJOR:** Breaking constitutional or architectural process change. Requires team consensus.
-  - **MINOR:** New principle or standard added without breaking prior commitments.
-  - **PATCH:** Clarifications, typo fixes, wording, and non-functional adjustments.
-
-  ## Amendment Process
-  1. Propose the change with a clear rationale and impact analysis.
-  2. Classify the SemVer impact (Major/Minor/Patch).
-  3. Update all affected docs in `.specforce/docs/`.
-  4. Record the version bump and the amendment date in the document's header.
-
   ## Ownership & Review
   - **Owner:**
-  - **Review Cadence:** 
-  
+  - **Review Cadence:**
+
   ## Agentic Authority & Boundaries
   - **Permitted AI Autonomous Actions:**
   - **Prohibited AI Actions (Requires Human Approval):**
   - **Conflict Resolution Protocol:**
+
+  ## Open Decisions
+  - **Topic:** reason the owner deferred it.
