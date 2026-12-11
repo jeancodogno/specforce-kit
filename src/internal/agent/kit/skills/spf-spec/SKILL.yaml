@@ -41,7 +41,7 @@ content: |
     - **For `medium`:** Focus questions on Domain & Business Rules and Error Handling / Edge Cases before proceeding.
     - **For `large`:** Interrogate across 3-5 core dimensions (Domain, Architecture/Data Contracts, Security, Error Handling, UX). Present structured question waves with concrete recommendations.
     - **For `complex`:** Interrogate across ALL 5 core dimensions plus architectural risks, edge cases, failure modes, and gray areas exploration.
-  - Ask questions in waves of at most 4, each with its recommendation listed first. "approve all recommendations" confirms only the current wave and never carries over to later waves.
+  - Ask questions in waves of at most 3 decision questions, each with its recommendation listed first, closed by one open additional-context question. "approve all recommendations" confirms only the current wave and never carries over to later waves.
   - **HARD GATE:** You are STRICTLY FORBIDDEN from initializing the spec or generating files until 100% of these choices/confirmations are explicitly confirmed by the user.
 
   **D. Spec Initialization**

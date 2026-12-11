@@ -944,3 +944,39 @@ func testReadableTasksBlueprint(t *testing.T) {
 		"RED tasks carry the `[RED]` token in their title",
 	})
 }
+
+func TestGrillOpenContextQuestion(t *testing.T) {
+	cases := map[string][]string{
+		"kit/skills/consultative-grill/SKILL.yaml": {
+			"at most 3 decision questions",
+			"open additional-context question",
+			"Nothing to add",
+			"may open a new wave",
+			"Every wave ends with an open additional-context question",
+		},
+		"kit/skills/spf-spec/SKILL.yaml": {
+			"at most 3 decision questions",
+			"open additional-context question",
+		},
+	}
+	for path, required := range cases {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("failed to read %s: %v", path, err)
+		}
+		var parsed struct {
+			Content string `yaml:"content"`
+		}
+		if err := yaml.Unmarshal(data, &parsed); err != nil {
+			t.Fatalf("%s is not valid YAML: %v", path, err)
+		}
+		for _, s := range required {
+			if !strings.Contains(parsed.Content, s) {
+				t.Errorf("%s content missing required text: %q", path, s)
+			}
+		}
+		if strings.Contains(parsed.Content, "waves of at most 4") {
+			t.Errorf("%s still allows waves of 4 decision questions", path)
+		}
+	}
+}
