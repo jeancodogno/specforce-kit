@@ -1,0 +1,35 @@
+slug: 20261221-1828-spec-open-context-all-prompts
+name: 20261221-1828-spec-open-context-all-prompts
+type: feature
+size: small
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-12-21T21:38:10.998181991Z
+              completed_at: 2026-12-21T21:39:34.409450065Z
+    T1.2:
+        sessions:
+            - started_at: 2026-12-21T21:38:10.998182485Z
+              completed_at: 2026-12-21T21:39:34.409450277Z
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-12-21T21:41:00Z
+    criteria:
+        - id: T1.1
+          scenario: Manifest test checks open additional-context question across all spf-spec prompts and fails on pre-change HEAD
+          evidence: go test -count=1 -v ./src/internal/agent/ -run TestGrillOpenContextQuestion passed after T1.2; all 7 new assertions confirmed failing against HEAD spf-spec/SKILL.yaml
+          verdict: PASSED
+        - id: T1.2
+          scenario: spf-spec/SKILL.yaml requires open additional-context question in every user question or confirmation prompt within 155-line budget and preserving existing manifest assertions
+          evidence: Rule 8 and inline cues added at small confirmation, Step 2c halt, and Step 3.2 escalation; line count 152 (<= 155); go test -count=1 ./... (11/11 packages) and go build ./... passed; spf-discovery untouched
+          verdict: PASSED
+    findings:
+        - title: Tight line-count headroom in spf-spec/SKILL.yaml
+          detail: src/internal/agent/kit/skills/spf-spec/SKILL.yaml is at 152 lines (153 via strings.Count+1), leaving 2 lines before the 155-line budget in kit_manifests_test.go:688.
+        - title: Pre-existing trailing whitespace
+          detail: Line 8 (**CRITICAL RULES:** ) has a pre-existing trailing space from HEAD.
+        - title: Secondary prompt mentions rely on Rule 8
+          detail: proposal.md single confirmation and Zero Hallucination clarification rely on global Rule 8 rather than repeating inline reminders.
+        - title: Substring-only assertions in TestGrillOpenContextQuestion
+          detail: Test uses strings.Contains across full YAML content rather than section-scoped matching.

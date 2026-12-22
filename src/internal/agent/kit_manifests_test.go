@@ -957,6 +957,13 @@ func TestGrillOpenContextQuestion(t *testing.T) {
 		"kit/skills/spf-spec/SKILL.yaml": {
 			"at most 3 decision questions",
 			"open additional-context question",
+			"Every user question or confirmation prompt",
+			"`small` single-turn confirmation",
+			"Step 2c ambiguity halts",
+			"Step 3.2 human escalations",
+			"Nothing to add",
+			`plus "Other"`,
+			"re-evaluate any new information",
 		},
 	}
 	for path, required := range cases {
