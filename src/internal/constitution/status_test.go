@@ -325,3 +325,52 @@ func TestGetStatusNotApplicable(t *testing.T) {
 		})
 	}
 }
+
+func TestGetStatusRejectsPathOutsideRoot(t *testing.T) {
+	parentDir := t.TempDir()
+	projectRoot := filepath.Join(parentDir, "project")
+	if err := os.MkdirAll(projectRoot, 0755); err != nil {
+		t.Fatalf("mkdir project root: %v", err)
+	}
+
+	outsidePath := filepath.Join(parentDir, "outside.md")
+	outsideContent := "---\nstatus: not_applicable\nreason: Outside project root\n---\n\n# Outside\n"
+	if err := os.WriteFile(outsidePath, []byte(outsideContent), 0644); err != nil {
+		t.Fatalf("write outside file: %v", err)
+	}
+
+	registry := &Registry{
+		artifacts: map[string]Artifact{
+			"escape": {
+				Slug:        "escape",
+				Name:        "escape",
+				Description: "Artifact with path escaping project root",
+				Path:        filepath.Join("..", "outside.md"),
+			},
+		},
+	}
+
+	status, err := GetStatus(context.Background(), projectRoot, registry)
+	if err != nil {
+		t.Fatalf("GetStatus failed: %v", err)
+	}
+	if status.Found != 0 {
+		t.Errorf("Found = %d, want 0", status.Found)
+	}
+	if status.NotApplicable != 0 {
+		t.Errorf("NotApplicable = %d, want 0", status.NotApplicable)
+	}
+	if len(status.Artifacts) != 1 {
+		t.Fatalf("len(Artifacts) = %d, want 1", len(status.Artifacts))
+	}
+	art := status.Artifacts[0]
+	if art.Exists {
+		t.Errorf("Exists = true, want false")
+	}
+	if art.NotApplicable {
+		t.Errorf("NotApplicable = true, want false")
+	}
+	if art.Reason != "" {
+		t.Errorf("Reason = %q, want empty", art.Reason)
+	}
+}

@@ -1,0 +1,33 @@
+slug: 20261221-2137-fix-constitution-gosec-g304
+name: 20261221-2137-fix-constitution-gosec-g304
+type: bug
+size: small
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-12-22T00:37:39.104708696Z
+              completed_at: 2026-12-22T00:40:37.484132339Z
+    T1.2:
+        sessions:
+            - started_at: 2026-12-22T00:37:39.10470949Z
+              completed_at: 2026-12-22T00:40:37.48413283Z
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-12-22T00:42:52Z
+    criteria:
+        - id: T1.1
+          scenario: Regression test rejects artifact paths escaping projectRoot and fails pre-fix (RED)
+          evidence: Verified RED failure against HEAD archive (Found=1, Exists=true, NotApplicable=true); passes on current tree (go test -count=1 ./src/internal/constitution/ -run TestGetStatusRejectsPathOutsideRoot)
+          verdict: PASSED
+        - id: T1.2
+          scenario: 'GetStatus and readApplicability validate via core.SecurePath and open via os.OpenRoot with zero #nosec and zero gosec issues'
+          evidence: 'No #nosec in status.go; gosec ./... reported 0 issues; golangci-lint reported 0 issues; go test -count=1 ./... (11/11 packages), GOOS=windows build/vet, and 24 adversarial traversal/symlink tests passed'
+          verdict: PASSED
+    findings:
+        - title: govulncheck reports 3 called Go 1.26.11 stdlib vulnerabilities (fixed in go1.26.12)
+          detail: GO-2026-7052, GO-2026-7051, GO-2026-7049 in net/http@go1.26.11 cause govulncheck (step 2 of make security) to exit 3; requires bumping Go toolchain to 1.26.12 in go.mod and CI workflows.
+        - title: Unconfined os.ReadDir on modulesDir in constitution/status.go
+          detail: modulesDir in GetStatus still uses os.ReadDir instead of os.OpenRoot; a symlinked .specforce/docs/modules pointing outside projectRoot can list external .md filenames.
+        - title: Minor edge cases in core.SecurePath
+          detail: core.SecurePath opens os.OpenRoot again per artifact, uses strings.HasPrefix(rel, "..") on absolute targets, and checks strings.HasPrefix(finalPath, absRoot) without a trailing separator on the non-existent-root fallback.

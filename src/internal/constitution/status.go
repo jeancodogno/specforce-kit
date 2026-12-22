@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/jeancodogno/specforce-kit/src/internal/core"
 	"gopkg.in/yaml.v3"
 )
 
@@ -59,18 +60,20 @@ func GetStatus(ctx context.Context, projectRoot string, registry *Registry) (Con
 		Modules:   []string{},
 	}
 
+	absRoot, root := openProjectRoot(projectRoot)
+	if root != nil {
+		defer func() {
+			_ = root.Close()
+		}()
+	}
+
 	for i, art := range coreArtifacts {
 		if err := ctx.Err(); err != nil {
 			return status, err
 		}
-		fullPath := filepath.Join(projectRoot, art.Path)
-		exists := false
-		notApplicable := false
-		reason := ""
-		if _, err := os.Stat(fullPath); err == nil {
-			exists = true
+		exists, notApplicable, reason := inspectArtifact(root, absRoot, art.Path)
+		if exists {
 			status.Found++
-			notApplicable, reason = readApplicability(fullPath)
 			if notApplicable {
 				status.NotApplicable++
 			}
@@ -104,11 +107,45 @@ func GetStatus(ctx context.Context, projectRoot string, registry *Registry) (Con
 	return status, nil
 }
 
+// openProjectRoot resolves projectRoot to an absolute path and opens an os.Root scoped to it.
+// If the root cannot be resolved or does not exist, a nil root is returned.
+func openProjectRoot(projectRoot string) (string, *os.Root) {
+	absRoot, err := filepath.Abs(projectRoot)
+	if err != nil {
+		return "", nil
+	}
+	root, err := os.OpenRoot(absRoot)
+	if err != nil {
+		return absRoot, nil
+	}
+	return absRoot, root
+}
+
+// inspectArtifact validates artPath within absRoot and checks its existence and applicability via root.
+func inspectArtifact(root *os.Root, absRoot, artPath string) (bool, bool, string) {
+	if root == nil {
+		return false, false, ""
+	}
+	securePath, err := core.SecurePath(absRoot, artPath)
+	if err != nil {
+		return false, false, ""
+	}
+	relPath, err := filepath.Rel(absRoot, securePath)
+	if err != nil {
+		return false, false, ""
+	}
+	if _, err := root.Stat(relPath); err != nil {
+		return false, false, ""
+	}
+	notApplicable, reason := readApplicability(root, relPath)
+	return true, notApplicable, reason
+}
+
 // readApplicability reports whether the file starts with a YAML frontmatter block
 // declaring `status: not_applicable` with a non-empty `reason`. Only the leading
 // frontmatter block is read. Any other or absent frontmatter yields (false, "").
-func readApplicability(path string) (bool, string) {
-	f, err := os.Open(path)
+func readApplicability(root *os.Root, relPath string) (bool, string) {
+	f, err := root.Open(relPath)
 	if err != nil {
 		return false, ""
 	}
