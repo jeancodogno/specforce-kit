@@ -35,7 +35,8 @@ content: |
 
   ## Interview Rules
   - **Mandatory Tool Usage:** When asking questions, you MUST use your environment's native interaction tool (`ask_user`, `ask`, etc.) to ensure the user is prompted for input.
-  - **Wave Precision:** Ask questions in waves of at most 4 related questions (one at a time in Adversarial Mode). Each question must include a **Proactive Recommendation** (listed first) and a **Counter-Argument** (to prevent confirmation bias). An approval of all recommendations confirms only the current wave.
+  - **Wave Precision:** Ask questions in waves of at most 3 decision questions (one at a time in Adversarial Mode). Each decision question must include a **Proactive Recommendation** (listed first) and a **Counter-Argument** (to prevent confirmation bias). An approval of all recommendations confirms only the current wave.
+  - **Open Additional Context:** Close every wave, in every mode, with one open additional-context question in the same prompt, where the user may add anything the decision questions did not cover. An empty answer or "Nothing to add" is valid. If the interaction tool only accepts free text through an "Other" option, offer "Nothing to add" plus "Other". Any new information is re-evaluated against the Constitution and Codebase and may open a new wave.
   - **Decision Persistence:** Every confirmed decision must be reflected in the corresponding artifact (Requirements, Design, or Constitution) as soon as the artifact is written, never before the planning gate is confirmed. No "shadow decisions" in the chat only.
   - **Hardened Definitions:** You are STRICTLY PROHIBITED from using placeholders, TBDs, or vague qualifiers. Every sentence in a spec must be a verifiable technical or business invariant.
   - **Empirical Proof:** If a design decision deviates from the current codebase pattern, the user MUST provide a technical justification that outweighs the "Consistency Tax".
@@ -47,6 +48,7 @@ content: |
 
   ## Checklist
   - [ ] Every question presents a Triad Recommendation (Constitution + Codebase + Logic).
+  - [ ] Every wave ends with an open additional-context question.
   - [ ] Adversarial mode focuses on "Worst Case" scenarios rather than "Happy Paths".
   - [ ] All session decisions are committed to the `.specforce/specs/` directory artifacts.
   - [ ] No vague language (e.g., "should", "might", "potentially") is left in finalized specs.

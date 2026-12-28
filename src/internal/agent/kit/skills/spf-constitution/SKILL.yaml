@@ -16,8 +16,9 @@ content: |
 
     ### 1. Scope & Status Discovery
 
-    - Analyze the user''s input to determine their intent: **Initialize** missing artifacts,
-    or **Update** specific existing ones.
+    - Analyze the user's input to determine their intent: **Initialize** missing artifacts,
+    or **Update** specific existing ones. A request to review, shrink or clean up the
+    constitution runs **Lean Review** (Step 4) instead.
 
     - **Context Reuse Check:** Before executing the status command, check your conversation history.
     If the constitution status is already known and no changes have been made to
@@ -50,47 +51,78 @@ content: |
 
     ```bash
 
-    specforce constitution artifact <slug> -json
+    specforce constitution artifact <slug> --json
 
     ```
 
     - **If Updating:** You MUST read the current contents of the existing artifact file
     first to understand the established rules before making changes.
 
-
-    **B. Dynamic Skill & Role Adoption:**
-
-    - Analyze the `description` and `instruction` fields from the JSON payload. Based
-    on the domain, search your available skills/sub-agents and adopt the posture of
-    the highest-level expert for that domain (e.g., "Chief Information Security Officer"
+    - Analyze the `description` and `instruction` fields and adopt the posture of the
+    highest-level expert for that domain (e.g., "Chief Information Security Officer"
     for security, "Solutions Architect" for architecture).
 
 
-    **C. Information Gathering (Tool Discovery):**
+    **B. Applicability:**
 
-    - Analyze the JSON `instruction`, `template`, and (if updating) the existing file
-    content.
+    - Decide from the project's nature whether this artifact fits it. If it does not,
+    propose `not_applicable` with a one-line reason.
 
-    - Scan your available environment tools for the capability to prompt the user for
-    input or ask a question.
+    - Write the stub described in the artifact instruction (`status: not_applicable`,
+    a required `reason`, and the one-line body "Not applicable: <reason>")
+    only after the owner confirms.
 
-    - Interrogate the user to gather the missing context or to understand the exact
-    modifications they want to make.
-
-    - *Constraint:* Consolidate your questions into a single interaction. Do not proceed
-    until the user provides the answers.
+    - In update mode, a stub is replaced by a full document when the owner decides the
+    artifact now applies.
 
 
-    **D. Artifact Generation/Modification:**
+    **C. Scan (existing codebase only):**
 
-    - Once the user provides the context, generate or rewrite the markdown content.
+    - Run the `## Scan Checklist` from the artifact instruction against the existing codebase.
 
-    - You MUST strictly adhere to the JSON `template` structure.
+    - Present each finding with one example `path:line`.
 
-    - **If Updating:** Seamlessly integrate the user''s new rules while preserving existing
-    decisions that were not meant to be changed.
+    - When the codebase mixes variants, report the share of each and ask which one
+    becomes the rule.
 
-    - *Constraint:* Replace all bracketed placeholders. Do NOT leave any empty templates.
+    - If there is no codebase, skip the scan.
+
+
+    **D. Interview:**
+
+    - Ask in waves of at most 4 questions, grouped by theme. Use your environment's
+    interactive question tool.
+
+    - Each question has 2-3 options with trade-offs, recommendation first, with a reason
+    tied to this project.
+
+    - Approving a wave confirms that wave only.
+
+    - Values only the owner can know (names, brand colors, compliance regimes, service
+    levels) are asked for and never suggested as fact.
+
+    - A deferred point goes to Open Decisions, as the artifact instruction describes.
+
+    - Vague answer: ask again before writing.
+
+
+    **E. Write:**
+
+    - Follow the JSON `template` and the writing rule in the artifact instruction.
+    Short, concrete sentences.
+
+    - Omit sections that do not apply. No placeholders and no empty headings.
+
+    - Omit sections without a decision; a line that fails the decision filter is left out.
+
+    - When the instruction offers an opt-in generic block, ask the owner once per document
+    whether to include it; the default is do not include.
+
+    - **If Updating:** Integrate the owner's new rules and keep every existing decision
+    that was not meant to change.
+
+    - **Legacy update:** When the existing file does not match the current template,
+    offer a migration. It keeps every decision and moves only what the owner approves.
 
     - Write the completed content to the exact `path` specified in the JSON using your
     file-writing tool.
@@ -110,19 +142,49 @@ content: |
 
     **Artifacts:**
     - `[artifact_name].md`: [Brief 1-line description of the core rule established or updated]
+    - `[artifact_name].md`: not applicable — [reason]
 
     Constitution aligned and ready.
 
     > Run `/spf:spec` to start planning a new feature.
     ```
 
+    ### 4. Lean Review
+
+    - Trigger: the owner asks to review, shrink or clean up the constitution. Scope: all
+    core documents and every module in `.specforce/docs/modules/`. It never edits specifications or archived material.
+
+    - Protect active work: run `specforce spec list --json`, then
+    `specforce spec delta check <slug> --json` for each active spec. A module block referenced
+    by an active spec's delta is marked Keep with that reason and never changed.
+
+    - Uncommitted changes: if a document has uncommitted local changes, tell the owner and
+    let them choose: review on top, skip it, or stop.
+
+    - Proposal before writing: per document, list items as **Keep**, **Shrink** or **Remove**,
+    each with a one-line reason drawn from the decision filter (including: the rule has
+    one owning document, so others reference it; detail of a part not built yet stays in
+    its feature spec, only the invariant is kept).
+
+    - Legacy module: the proposal moves it to the lean module shape (Scope, Invariants,
+    Contracts, Decisions, optional Pitfalls); a use case becomes an invariant only when it carries a rule.
+
+    - Present proposals in waves of at most four documents; apply only confirmed items. A
+    rejected item stays unchanged. If every item is Keep, report the document as
+    already lean and do not write it.
+
+    - If the project's governance document defines amendment rules (approval, version bump,
+    date), follow them for each changed document.
+
+    - Summary: per document, the items kept, shrunk and removed, and the line count before and after.
+
     ## Guardrails
 
-    - **Zero Hallucination:** If the user gives a vague answer, you must ask for clarification
-    before writing or updating.
+    - **Zero Hallucination:** Never invent technical decisions, frameworks, or business
+    rules. Ask the owner.
 
-    - **Template Integrity:** Your output MUST match the layout, headings, and markdown
-    blocks of the `template` field, even when performing an update.
+    - **Template Integrity:** Keep the headings and order of the `template` field. Sections
+    that do not apply are omitted.
 
     - **Environment Agnostic:** Rely on the dynamic JSON payloads from the CLI. Do not
     assume the existence of specific artifact names beforehand.

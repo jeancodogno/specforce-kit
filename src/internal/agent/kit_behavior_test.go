@@ -10,6 +10,8 @@ import (
 const (
 	implementPath           = "kit/skills/spf-implement/SKILL.yaml"
 	archiveInstructionsPath = "kit/instructions/archive.md"
+	constitutionPath        = "kit/skills/spf-constitution/SKILL.yaml"
+	specSkillPath           = "kit/skills/spf-spec/SKILL.yaml"
 )
 
 // reporter is the subset of *testing.T used by the checks, so they can run against a recorder.
@@ -217,6 +219,36 @@ func TestArchiveNextStepsBehavior(t *testing.T) {
 	}
 }
 
+func checkConstitutionBehavior(t reporter, content string) {
+	t.Helper()
+	requireIn(t, constitutionPath, content, "### 2. Artifact Processing Loop",
+		"not_applicable", "only after the owner confirms", "replaced by a full document",
+		"Scan Checklist", "existing codebase", "share of each", "at most 4 questions",
+		"2-3 options", "recommendation first", "Open Decisions", "Vague answer",
+		"Omit sections that do not apply", "offer a migration", "moves only what the owner approves")
+	requireIn(t, constitutionPath, content, "### 3. Verification & Handoff", "not applicable")
+	forbidIn(t, constitutionPath, content,
+		"Consolidate your questions into a single interaction", "Do NOT leave any empty templates")
+}
+
+func TestConstitutionBehavior(t *testing.T) {
+	checkConstitutionBehavior(t, mustRead(t, constitutionPath))
+}
+
+func checkNotApplicableGuard(t reporter, content string) {
+	t.Helper()
+	for _, phrase := range []string{"not_applicable: true", "HALT", "quoting the reason", "spf.constitution"} {
+		if !strings.Contains(content, phrase) {
+			t.Errorf("skill missing not-applicable guard phrase %q", phrase)
+		}
+	}
+}
+
+func TestNotApplicableGuard(t *testing.T) {
+	checkNotApplicableGuard(t, mustRead(t, specSkillPath))
+	checkNotApplicableGuard(t, mustRead(t, implementPath))
+}
+
 type mutation struct {
 	name, file string
 	apply      func(string) (string, bool)
@@ -260,6 +292,20 @@ var behaviorMutations = []mutation{
 		replaceOnce("no bracketed status chains.", "no bracketed status chains. [BATCH x/y COMPLETED]"), checkImplementBehavior},
 	{"archive-not-from-findings", archiveInstructionsPath,
 		replaceN("from: <finding or unverifiable criterion>", "", -1), checkArchiveBehavior},
+	{"constitution-no-scan", constitutionPath,
+		replaceN("Scan Checklist", "checklist", -1), checkConstitutionBehavior},
+	{"constitution-unbounded-waves", constitutionPath,
+		replaceN("at most 4 questions", "any number of questions", -1), checkConstitutionBehavior},
+	{"constitution-stub-without-confirmation", constitutionPath,
+		replaceN("only after the owner confirms", "right away", -1), checkConstitutionBehavior},
+	{"constitution-readd-single-interaction", constitutionPath,
+		replaceOnce("## Guardrails", "Consolidate your questions into a single interaction\n## Guardrails"), checkConstitutionBehavior},
+	{"constitution-readd-no-empty-templates", constitutionPath,
+		replaceOnce("## Guardrails", "Do NOT leave any empty templates\n## Guardrails"), checkConstitutionBehavior},
+	{"spec-guard-removed", specSkillPath,
+		replaceN("not_applicable: true", "x", -1), checkNotApplicableGuard},
+	{"implement-guard-no-halt", implementPath,
+		replaceN("HALT", "continue", -1), checkNotApplicableGuard},
 }
 
 func TestBehaviorMutationsAreDetected(t *testing.T) {
@@ -281,5 +327,46 @@ func TestBehaviorMutationsAreDetected(t *testing.T) {
 		if failsOn(checkArchiveBehavior, mustRead(t, archiveInstructionsPath)) {
 			t.Error("archive checks fail on unmutated text")
 		}
+		if failsOn(checkConstitutionBehavior, mustRead(t, constitutionPath)) {
+			t.Error("constitution checks fail on unmutated text")
+		}
+		if failsOn(checkNotApplicableGuard, mustRead(t, specSkillPath)) ||
+			failsOn(checkNotApplicableGuard, mustRead(t, implementPath)) {
+			t.Error("not-applicable guard checks fail on unmutated text")
+		}
 	})
+}
+
+func TestArchiveLeanConstitutionBehavior(t *testing.T) {
+	content := mustRead(t, archiveInstructionsPath)
+	requireIn(t, archiveInstructionsPath, content, "### 4. Constitution Impact Analysis",
+		"decision filter", "None required", "can recur", "no test or lint", "~60 lines", "owner confirmation")
+	requireIn(t, archiveInstructionsPath, content, "### 5. Canonical Living Spec Reconciliation",
+		"Prune", "owner confirmation", "~80 lines", "never block", "Pitfalls")
+	requireIn(t, archiveInstructionsPath, content, "### 7. Verification & Handoff",
+		"Added / Changed / Removed", "None required")
+	forbidIn(t, archiveInstructionsPath, content, "GIVEN", "Canonical Requirements", "accumulated BDD")
+}
+
+func TestConstitutionOptInBehavior(t *testing.T) {
+	content := mustRead(t, constitutionPath)
+	requireIn(t, constitutionPath, content, "### 2. Artifact Processing Loop",
+		"opt-in", "once per document", "default is do not include", "without a decision")
+}
+
+func TestSpecDeltaRuleBlocksOnly(t *testing.T) {
+	content := mustRead(t, specSkillPath)
+	requireIn(t, specSkillPath, content, "### Step 2", "rule blocks only", "never added")
+	forbidIn(t, specSkillPath, content, "including every scenario of a use case")
+}
+
+func TestConstitutionLeanReviewBehavior(t *testing.T) {
+	content := mustRead(t, constitutionPath)
+	requireIn(t, constitutionPath, content, "### 4. Lean Review",
+		"review, shrink or clean up", "every module", "Keep", "Shrink", "Remove",
+		"one-line reason", "decision filter", "one owning document", "not built yet",
+		"specforce spec list", "specforce spec delta check", "active spec", "never changed",
+		"lean module shape", "carries a rule", "uncommitted", "review on top", "skip", "stop",
+		"stays unchanged", "already lean", "at most four documents", "only confirmed items",
+		"governance", "version bump", "before and after", "never edits specifications or archived")
 }

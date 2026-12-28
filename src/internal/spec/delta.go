@@ -140,6 +140,10 @@ func ParseDelta(data []byte) ([]DeltaItem, []string) {
 					problems = append(problems, fmt.Sprintf("%s [%s]: provisional keys are only valid under ADDED", op, rb.Token))
 					continue
 				}
+				if rb.Kind == BlockKindUseCase {
+					problems = append(problems, fmt.Sprintf("%s [%s]: new use-case blocks are not accepted; record behavior as a rule block", op, rb.Token))
+					continue
+				}
 				items = append(items, DeltaItem{Op: op, Key: rb.Token, Kind: rb.Kind, Text: rb.Text})
 				continue
 			}

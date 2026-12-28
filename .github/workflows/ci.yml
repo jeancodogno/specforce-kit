@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.26.11"
+          go-version-file: go.mod
           cache: true
 
       - name: golangci-lint
@@ -39,22 +39,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.26.11"
+          go-version-file: go.mod
           cache: true
 
       - name: Bootstrap Tools
         run: make bootstrap
 
-      - name: Run Security Scans
-        run: make security
+      - name: Run gosec
+        run: $(go env GOPATH)/bin/gosec -fmt=sarif -out=results.sarif ./...
+
+      - name: Run govulncheck
+        if: ${{ !cancelled() }}
+        run: $(go env GOPATH)/bin/govulncheck ./...
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v3
+        if: ${{ !cancelled() && hashFiles('results.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results.sarif
 
@@ -67,12 +72,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.26.11"
+          go-version-file: go.mod
           cache: true
 
       - name: Run Tests with Coverage
@@ -98,10 +103,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 
@@ -113,12 +118,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.26.11"
+          go-version-file: go.mod
           cache: true
 
       - name: Bootstrap Tools

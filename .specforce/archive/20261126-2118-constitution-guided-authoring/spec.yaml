@@ -1,0 +1,202 @@
+slug: 20261126-2118-constitution-guided-authoring
+name: 20261126-2118-constitution-guided-authoring
+type: feature
+size: large
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-11-27T00:21:38.862207344Z
+              completed_at: 2026-11-27T00:23:22.241737548Z
+    T1.2:
+        sessions:
+            - started_at: 2026-11-27T00:21:38.862208025Z
+              completed_at: 2026-11-27T00:23:22.241737796Z
+    T2.1:
+        sessions:
+            - started_at: 2026-11-27T00:21:38.862208149Z
+              completed_at: 2026-11-27T00:23:22.241737956Z
+    T2.2:
+        sessions:
+            - started_at: 2026-11-27T00:21:38.862208239Z
+              completed_at: 2026-11-27T00:23:22.241738101Z
+    T3.1:
+        sessions:
+            - started_at: 2026-11-27T00:23:22.276072533Z
+              completed_at: 2026-11-27T00:25:57.848415077Z
+    T3.2:
+        sessions:
+            - started_at: 2026-11-27T00:23:22.276072907Z
+              completed_at: 2026-11-27T00:25:57.848416448Z
+    T3.3:
+        sessions:
+            - started_at: 2026-11-27T00:23:22.276073081Z
+              completed_at: 2026-11-27T00:25:57.848416632Z
+    T3.4:
+        sessions:
+            - started_at: 2026-11-27T00:23:22.276073255Z
+              completed_at: 2026-11-27T00:25:57.848416783Z
+    T4.1:
+        sessions:
+            - started_at: 2026-11-27T00:25:57.878146327Z
+              completed_at: 2026-11-27T00:27:48.364729785Z
+    T4.2:
+        sessions:
+            - started_at: 2026-11-27T00:25:57.878147383Z
+              completed_at: 2026-11-27T00:27:48.364729978Z
+    T4.3:
+        sessions:
+            - started_at: 2026-11-27T00:25:57.878147557Z
+              completed_at: 2026-11-27T00:27:48.364730044Z
+    T5.1:
+        sessions:
+            - started_at: 2026-11-27T00:25:57.878147642Z
+              completed_at: 2026-11-27T00:27:48.364730108Z
+delta:
+    impact: modules
+    modules:
+        - module: constitution
+          id_map:
+            NEW:not-applicable: BR-CONST-06
+            NEW:guided-authoring: BR-CONST-07
+            NEW:design-md-uiux: BR-CONST-08
+            NEW:us-not-applicable: US-CONST-04
+qa:
+    status: PASSED
+    run: 2
+    recorded_at: 2026-11-27T12:56:21Z
+    criteria:
+        - id: US-1.a
+          scenario: read
+          evidence: 'all 6 blueprints instruction: 2-3 options with trade-offs and recommendation; spf-constitution/SKILL.yaml:95-96'
+          verdict: PASSED
+        - id: US-1.b
+          scenario: read
+          evidence: ui-ux.yaml:5 owner-only values asked never proposed as fact; SKILL.yaml:100-101
+          verdict: PASSED
+        - id: US-1.c
+          scenario: read
+          evidence: Open Decisions rule in all blueprints; SKILL.yaml:103
+          verdict: PASSED
+        - id: US-1.d
+          scenario: read
+          evidence: SKILL.yaml:105
+          verdict: PASSED
+        - id: US-2.a
+          scenario: read
+          evidence: SKILL.yaml:67-72
+          verdict: PASSED
+        - id: US-2.b
+          scenario: S1
+          evidence: not_applicable=true, reason, found=1, count=1
+          verdict: PASSED
+        - id: US-2.c
+          scenario: read
+          evidence: SKILL.yaml:74-75
+          verdict: PASSED
+        - id: US-3.a
+          scenario: read
+          evidence: '## Scan Checklist in 6 blueprints; SKILL.yaml:80-82'
+          verdict: PASSED
+        - id: US-3.b
+          scenario: read
+          evidence: ui-ux.yaml:13-20
+          verdict: PASSED
+        - id: US-3.c
+          scenario: read
+          evidence: SKILL.yaml:84-85; ui-ux.yaml:12
+          verdict: PASSED
+        - id: US-3.d
+          scenario: read
+          evidence: SKILL.yaml:87
+          verdict: PASSED
+        - id: US-4.a
+          scenario: read
+          evidence: SKILL.yaml:92-96
+          verdict: PASSED
+        - id: US-4.b
+          scenario: read
+          evidence: SKILL.yaml:98
+          verdict: PASSED
+        - id: US-5.a
+          scenario: S4 adapted (jq .template)
+          evidence: canonical 10 headings in order, token frontmatter
+          verdict: PASSED
+        - id: US-5.b
+          scenario: S4
+          evidence: Interaction Patterns, Anti-Generic Rules, Agent Prompt Guide, Open Decisions after canonical
+          verdict: PASSED
+        - id: US-5.c
+          scenario: read
+          evidence: ui-ux.yaml:23-28 surface first + omitted
+          verdict: PASSED
+        - id: US-5.d
+          scenario: read
+          evidence: ui-ux.yaml:37-38 never replace owner's value
+          verdict: PASSED
+        - id: US-6.a
+          scenario: read
+          evidence: ui-ux.yaml:43-49
+          verdict: PASSED
+        - id: US-6.b
+          scenario: grep
+          evidence: anti-generic rule in 6 blueprints; banned examples absent
+          verdict: PASSED
+        - id: US-7.a
+          scenario: read
+          evidence: spf-spec/SKILL.yaml:27; spf-implement/SKILL.yaml:24
+          verdict: PASSED
+        - id: US-8.a
+          scenario: S1, Tier 3
+          evidence: 'distinct flag+count; TTY ''n/a: reason'''
+          verdict: PASSED
+        - id: US-8.b
+          scenario: Tier 3
+          evidence: missing doc still shown missing
+          verdict: PASSED
+        - id: US-9.a
+          scenario: S3
+          evidence: 6 repo docs exists=true not_applicable=false
+          verdict: PASSED
+        - id: US-9.b
+          scenario: read
+          evidence: SKILL.yaml:118-119
+          verdict: PASSED
+        - id: S1
+          scenario: S1
+          evidence: 're-run by orchestrator: found=1, not_applicable=1, reason Backend-only API.'
+          verdict: PASSED
+        - id: S2
+          scenario: S2
+          evidence: not_applicable=false, count 0
+          verdict: PASSED
+        - id: S3
+          scenario: S3
+          evidence: all present, none n/a
+          verdict: PASSED
+        - id: S4
+          scenario: S4
+          evidence: 're-run by orchestrator with local build + jq .template: canonical order confirmed'
+          verdict: PASSED
+        - id: ADDED NEW:not-applicable
+          scenario: delta
+          evidence: status.go readApplicability requires reason; pending archive application
+          verdict: PASSED
+        - id: ADDED NEW:guided-authoring
+          scenario: delta
+          evidence: see US-1,3,4
+          verdict: PASSED
+        - id: ADDED NEW:design-md-uiux
+          scenario: delta
+          evidence: see US-5,6,9
+          verdict: PASSED
+        - id: ADDED NEW:us-not-applicable
+          scenario: delta
+          evidence: S1 + HALT guard
+          verdict: PASSED
+        - id: FIX-robustness
+          scenario: BOM+CRLF stub, 100KB reason
+          evidence: 'orchestrator re-run: BOM/CRLF stub reported n/a reason ''Backend only''; new status tests pass'
+          verdict: PASSED
+    findings:
+        - title: Pre-existing gofmt drift
+          detail: gofmt -l src lists files unformatted before this change; untouched.

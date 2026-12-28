@@ -1,0 +1,196 @@
+slug: 20261130-1409-lean-constitution-and-modules
+name: 20261130-1409-lean-constitution-and-modules
+type: feature
+size: large
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.18222958Z
+              completed_at: 2026-11-30T17:27:20.897740716Z
+    T1.2:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.182229949Z
+              completed_at: 2026-11-30T17:27:20.897740964Z
+    T2.1:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.182230066Z
+              completed_at: 2026-11-30T17:27:20.897741131Z
+    T2.2:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.182230133Z
+              completed_at: 2026-11-30T17:27:20.89774127Z
+    T2.3:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.182230198Z
+              completed_at: 2026-11-30T17:27:20.897741425Z
+    T2.4:
+        sessions:
+            - started_at: 2026-11-30T17:24:33.182230263Z
+              completed_at: 2026-11-30T17:27:20.897741539Z
+    T3.1:
+        sessions:
+            - started_at: 2026-11-30T17:27:20.932674001Z
+              completed_at: 2026-11-30T17:29:08.870734964Z
+    T3.2:
+        sessions:
+            - started_at: 2026-11-30T17:27:20.932674431Z
+              completed_at: 2026-11-30T17:29:08.870735307Z
+    T3.3:
+        sessions:
+            - started_at: 2026-11-30T17:27:20.932674602Z
+              completed_at: 2026-11-30T17:29:08.870735452Z
+    T4.1:
+        sessions:
+            - started_at: 2026-11-30T17:27:20.932675406Z
+              completed_at: 2026-11-30T17:29:08.870735578Z
+delta:
+    impact: modules
+    modules:
+        - module: agent-kit
+          id_map:
+            NEW:pruning-archive: BR-KIT-45
+          base_hashes:
+            BR-KIT-11: 00351d9046de72069922382ebd037d8b05a4ec25d90bc11a5eb35c9e2e7ea35a
+        - module: constitution
+          id_map:
+            NEW:decision-filter: BR-CONST-09
+            NEW:opt-in-generic: BR-CONST-10
+          base_hashes:
+            BR-CONST-08: 5922c5a132a46ab9da1a2cac2a64aa860c74f91fd0bf7fba76c1f0a80e0b994f
+        - module: spec-management
+          id_map:
+            NEW:no-new-use-cases: BR-SPEC-17
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-11-30T17:30:45Z
+    criteria:
+        - id: US-1.a
+          scenario: 4-question keep test
+          evidence: '''decision filter'' + 4 questions in all 7 served blueprints'
+          verdict: PASSED
+        - id: US-1.b
+          scenario: failing line omitted without asking
+          evidence: instruction text says omit; runtime agent conduct cannot be executed by a tester
+          verdict: NOT-VERIFIABLE
+        - id: US-1.c
+          scenario: counter-example pair
+          evidence: '''Not this'' in all 7 blueprints'
+          verdict: PASSED
+        - id: US-2.a
+          scenario: architecture rules not tree
+          evidence: Boundaries & Dependency Rules heading; stack with rejected alternative
+          verdict: PASSED
+        - id: US-2.b
+          scenario: ui-ux abstraction
+          evidence: never screen names/menu items/routes/utility classes; values only as tokens
+          verdict: PASSED
+        - id: US-2.c
+          scenario: scan evidence in conversation
+          evidence: instruction text
+          verdict: PASSED
+        - id: US-2.d
+          scenario: omit empty section
+          evidence: blueprint + skill text
+          verdict: PASSED
+        - id: US-3.a
+          scenario: opt-in once, default exclude
+          evidence: eng/sec/gov instructions + spf-constitution skill
+          verdict: PASSED
+        - id: US-3.b
+          scenario: accept writes block
+          evidence: '''Owner accepts -> write it as offered'''
+          verdict: PASSED
+        - id: US-3.c
+          scenario: decline no block
+          evidence: templates lack generic blocks
+          verdict: PASSED
+        - id: US-4.a
+          scenario: lean 5 sections
+          evidence: served module template sections 1-5
+          verdict: PASSED
+        - id: US-4.b
+          scenario: no scenarios/history
+          evidence: GIVEN=0; archive text
+          verdict: PASSED
+        - id: US-4.c
+          scenario: ADDED US rejected
+          evidence: real CLI delta check invalid with expected message
+          verdict: PASSED
+        - id: US-4.d
+          scenario: MOD/REM US accepted
+          evidence: real CLI pending, no problems
+          verdict: PASSED
+        - id: US-5.a
+          scenario: None required default
+          evidence: archive instructions count 3
+          verdict: PASSED
+        - id: US-5.b
+          scenario: bug to rule criteria
+          evidence: archive text
+          verdict: PASSED
+        - id: US-5.c
+          scenario: prune with confirmation
+          evidence: archive text
+          verdict: PASSED
+        - id: US-5.d
+          scenario: lazy legacy migration
+          evidence: archive text
+          verdict: PASSED
+        - id: US-5.e
+          scenario: Added/Changed/Removed summary
+          evidence: summary template
+          verdict: PASSED
+        - id: US-6.a
+          scenario: budgets 60/80
+          evidence: archive text
+          verdict: PASSED
+        - id: US-6.b
+          scenario: non-blocking
+          evidence: advisory text; no enforcement code
+          verdict: PASSED
+        - id: S1
+          scenario: module GIVEN=0
+          evidence: "0"
+          verdict: PASSED
+        - id: S2
+          scenario: delta use-case test
+          evidence: TestParseDelta_UseCaseAdditions PASS
+          verdict: PASSED
+        - id: S3
+          scenario: None required >=2
+          evidence: "3"
+          verdict: PASSED
+        - id: NEW:decision-filter
+          scenario: delta rule
+          evidence: US-1/US-2 evidence
+          verdict: PASSED
+        - id: NEW:opt-in-generic
+          scenario: delta rule
+          evidence: US-3 evidence
+          verdict: PASSED
+        - id: BR-CONST-08
+          scenario: modified ui-ux rule
+          evidence: US-2.b + canonical-order tests
+          verdict: PASSED
+        - id: NEW:no-new-use-cases
+          scenario: delta rule
+          evidence: Tier 4 CLI
+          verdict: PASSED
+        - id: NEW:pruning-archive
+          scenario: delta rule
+          evidence: US-5/US-6 evidence
+          verdict: PASSED
+        - id: BR-KIT-11
+          scenario: modified lean module rule
+          evidence: module template + archive legacy migration text
+          verdict: PASSED
+    findings:
+        - title: S1 grep -c is weak
+          detail: JSON output is one line, so the count is only ever 0 or 1
+        - title: Valid delta status is 'pending'
+          detail: Accepted MODIFIED/REMOVED US yields status pending with no problems; naming may confuse
+        - title: .claude/skills copies are stale
+          detail: Generated skill copies in this repo are not regenerated from the embedded sources
+        - title: archive.md step 6 wording
+          detail: Infrastructure Exemption still says N/A while the summary now uses None required

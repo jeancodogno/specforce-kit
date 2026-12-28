@@ -10,10 +10,11 @@ import (
 
 // TUI Glyphs
 const (
-	ArrowGlyph       = "›"
-	BulletGlyph      = "◉"
-	EmptyBulletGlyph = "○"
-	SeparatorGlyph   = "─"
+	ArrowGlyph         = "›"
+	BulletGlyph        = "◉"
+	EmptyBulletGlyph   = "○"
+	SeparatorGlyph     = "─"
+	NotApplicableGlyph = "–"
 )
 
 // Shared Component Styles

@@ -1,71 +1,50 @@
 description: "Coding standards, testing strategy, verification rigor, rollout safety, and AI constraints."
 instruction: |
-  Generate the Engineering document strictly using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework. Do not output any placeholder text; replace all sections with concrete, rigid project decisions.
-  
-  Adhere to the following rules for each section:
-  
-  1. Coding Standards:
-     - Define the exact linting tools and style guides for Backend (e.g., PHPStan Level 8, PSR-12) and Frontend (e.g., ESLint, Prettier).
-     - State strict typing rules (e.g., "All PHP methods MUST have return types").
-     - Establish limits on complexity (e.g., max function length, max nesting).
-  
-  2. Testing Strategy:
-     - Define the required testing frameworks (e.g., Pest for PHP, Vitest for Vue).
-     - Define the minimum code coverage percentage gate (e.g., 80%).
-     - State the requirement for regressions (e.g., "A failing test MUST be written before fixing a bug").
-  
-  3. Delivery & Definition of Done (DoD):
-     - Specify the commit message format (e.g., Conventional Commits).
-     - Define the mandatory checks for a PR/Feature to be considered "Done" (e.g., passing CI, observability implemented, Spec updated).
-  
-  4. AI Coding Constraints & Test Invariance (CRITICAL FOR SDD):
-     - Establish non-negotiable rules for autonomous code generation and verification.
-     - Pre-Coding Protocol: Mandate asking when uncertain/ambiguous, presenting options for multiple interpretations, and anti-sycophancy (challenging flawed designs).
-     - During Coding Protocol: Enforce scope containment (no unrequested features, no unrequested refactoring, no impossible tests, no dead code removal) and absolute test invariance (tests are the specification, never delete/weaken/skip tests, confirm genuinely broken tests).
-     - Post-Implementation & Change Protocol: Prohibit undocumented behavioral drift; mandate activating `/spf:spec` before implementing new/changed behaviors.
-     - Mandate that the AI MUST NOT remove existing human-written comments unless they are obsolete.
+  Generate the Engineering document using the provided template. You are filling in a blueprint for a Spec-Driven Development (SDD) framework.
+
+  Never invent facts. Values only the owner knows (product name, persona, compliance regime, service level, team roles) are asked, never proposed as fact. For any other choice, offer 2-3 options with trade-offs and a recommendation tied to this project. A point the owner defers is left out of the body and listed under a final `## Open Decisions` section as `- **Topic:** reason.` Omit that section when it is empty.
+
+  If the owner confirms this document does not apply, write a stub instead: frontmatter `status: not_applicable` with a required `reason`, and a one-line body.
+
+  Anti-generic writing: write short, concrete, project-specific sentences. No marketing adjectives, filler or hype verbs. No rule without a concrete subject. Do not copy example text from the template.
+
+  Apply the decision filter: keep a line only if it (1) is a decision with a plausible rejected alternative, (2) is not discoverable from the code or configuration, (3) is not a generic practice a capable agent already follows, and (4) stays true for future features. A line that fails any question is left out without asking the owner. Keep each rule in one owning document; other documents reference it instead of restating it. For a part of the product not built yet, keep only its invariant and leave the detail (event names, metric lists, log fields, formats) to that part's feature specification. A section with no project decision is omitted, not filled. Scan evidence (file and line locations) is for the conversation with the owner and is never copied into the document. Aim for about 60 lines (advisory, never blocking).
+
+  Counter-example, not this: "Write readable code and add tests."; this instead: "Domain packages return typed errors; only the CLI layer formats them for the user."
+
+  ## Scan Checklist
+  Before asking questions, read the repository and report what it already shows, with an example location for each finding. When the code mixes approaches, report the share of each and let the owner choose the rule.
+  - The languages and their lint config, read only to find the quality gate command (for example the QA or lint target), not to copy its settings.
+  - The test layout and runner (where tests live, how they run, coverage settings).
+  - The naming conventions for files, types, and functions.
+  - The error-handling pattern in use.
+  - The CI files and the checks they run.
+
+  ## Sections
+  1. Coding Standards: one line stating that the project's quality gates (name its QA or lint command) are binding and that any suppression needs owner approval; never copy formatter, linter, type-check or complexity settings. Add only typing or style rules the tools do not enforce.
+  2. Testing Strategy: the test frameworks, the coverage gate if the owner wants one, and the regression rule (for example, a failing test is written before a bug fix).
+  3. Delivery & Definition of Done: the commit message format and the project-specific checks a change must pass to be done.
+
+  ## Opt-in Generic Block
+  This is an opt-in block. Ask the owner once for this document whether to include the generic block below; the default is do not include. Owner accepts → write it as offered. Owner declines or does not answer → no block and no placeholder for it.
+  Block `## AI Coding Constraints & Test Invariance`, with a generic Definition of Done (linters pass, tests written and passing):
+  - Pre-Coding Protocol: ask when uncertain or ambiguous, present the options when a requirement has several readings, and challenge flawed designs instead of agreeing.
+  - During Coding Protocol: scope containment (no unrequested features, no unrequested refactoring, no tests for impossible scenarios, no removal of pre-existing dead code) and test invariance (Tests are the specification; never delete, weaken, or skip tests; confirm with the user before changing a test that is genuinely wrong).
+  - Post-Implementation & Change Protocol: no undocumented behavior drift; activate `/spf:spec` before implementing new or changed behavior; do not remove existing human-written comments unless they are obsolete.
 
   CRITICAL: The final output must be pure Markdown, ready to be saved as `engineering.md`.
 template: |
   # Engineering
 
   ## Coding Standards
-  - **Backend Style & Linters:** 
-  - **Frontend Style & Linters:** 
-  - **Typing Strictness:** 
-  - **Complexity Limits:** 
-  
+  - **Rule:**
+
   ## Testing Strategy
-  - **Frameworks:**
-  - **Coverage Gate:**
-  - **Unit Testing Rules:** Critical paths MUST have automated tests.
-  - **Regression Rules:** New behavior MUST include at least one verification test. Regressions MUST be captured with reproducible test cases.
+  - **Rule:**
 
   ## Delivery Standards & DoD
   - **Commit Standard:**
-  - **Definition of Done (DoD):**
-    - [ ] Code passes all linters and static analysis.
-    - [ ] Tests are written and passing.
-    - [ ] Observability/Logs are implemented for new features.
+  - **Project-specific checks:**
 
-  ## AI Coding Constraints & Test Invariance
-
-  ### 1. Pre-Coding Protocol
-  - If anything is uncertain or ambiguous, the AI MUST ask before proceeding.
-  - If a requirement has multiple interpretations, the AI MUST NOT choose silently; it MUST present the options and ask.
-  - If an approach appears flawed, the AI MUST disagree, avoid sycophancy, and challenge the design.
-
-  ### 2. During Coding Protocol
-  - Do NOT implement unrequested features.
-  - Do NOT refactor unrequested code.
-  - Do NOT implement tests for impossible scenarios.
-  - Do NOT remove pre-existing dead code unless requested.
-  - NEVER remove tests to reduce failure count.
-  - NEVER weaken existing tests to make them pass.
-  - NEVER use mechanisms that skip, ignore, or bypass tests.
-  - If a test is genuinely incorrect, the AI MUST halt and confirm with the user before altering it.
-  - Tests are the specification: the implementation conforms to the tests, not the reverse.
-
-  ### 3. Post-Implementation & Change Protocol
-  - Do NOT implement features or change behaviors outside the specification. If divergence is required, activate `/spf:spec` to update the specification first.
-  - The AI MUST NOT remove existing comments unless explicitly replacing them with better documentation.
+  ## Open Decisions
+  - **Topic:** reason the owner deferred it.

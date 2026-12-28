@@ -267,15 +267,12 @@ func testArchiveLivingSpecDirectives(t *testing.T) {
 
 	requiredArchiveDirectives := []string{
 		"Canonical Living Spec Reconciliation",
-		"Domain Scope",
-		"Business Rules & Invariants",
+		"## 1. Scope",
+		"## 2. Invariants",
 		"[BR-",
-		"Canonical Requirements & Use Cases",
-		"GIVEN",
-		"WHEN",
-		"THEN",
-		"Public Integration Surfaces",
-		"Operational & Quality Invariants",
+		"## 3. Contracts",
+		"## 4. Decisions",
+		"## 5. Pitfalls",
 		"src/",
 		"private structs",
 		"Non-Destructive Merge & Legacy Migration",
@@ -305,15 +302,12 @@ func testModuleLivingSpecDirectives(t *testing.T) {
 
 	moduleContent := string(moduleData)
 	requiredModuleDirectives := []string{
-		"Domain Scope",
-		"Business Rules & Invariants",
+		"## 1. Scope",
+		"## 2. Invariants",
 		"[BR-01]",
-		"Canonical Requirements & Use Cases",
-		"Public Integration Surfaces",
-		"Operational & Quality Invariants",
-		"GIVEN",
-		"WHEN",
-		"THEN",
+		"## 3. Contracts",
+		"## 4. Decisions",
+		"## 5. Pitfalls",
 	}
 
 	for _, directive := range requiredModuleDirectives {
@@ -322,19 +316,19 @@ func testModuleLivingSpecDirectives(t *testing.T) {
 		}
 	}
 
-	if !strings.Contains(parsedModule.Instruction, "Public Integration Surfaces") {
-		t.Errorf("module.yaml instruction missing 'Public Integration Surfaces'")
+	if !strings.Contains(parsedModule.Instruction, "stable public surfaces") {
+		t.Errorf("module.yaml instruction missing 'stable public surfaces'")
 	}
 	if !strings.Contains(parsedModule.Instruction, "src/") && !strings.Contains(parsedModule.Instruction, "internal") {
 		t.Errorf("module.yaml instruction should forbid internal code files")
 	}
 
 	sections := []string{
-		"Domain Scope",
-		"Business Rules & Invariants",
-		"Canonical Requirements & Use Cases",
-		"Public Integration Surfaces",
-		"Operational & Quality Invariants",
+		"## 1. Scope",
+		"## 2. Invariants",
+		"## 3. Contracts",
+		"## 4. Decisions",
+		"## 5. Pitfalls",
 	}
 	for _, section := range sections {
 		if !strings.Contains(parsedModule.Template, section) {
@@ -592,7 +586,7 @@ func TestKitManifests_DeltaLivingSpecs(t *testing.T) {
 		assertFileContains(t, "artifacts/constitution/module.yaml", []string{
 			"prefix: {{MODULE_PREFIX}}",
 			"[BR-{{MODULE_PREFIX}}-01]",
-			"### [US-{{MODULE_PREFIX}}-01]",
+			"### [US-<PREFIX>-NN]",
 			"self-contained block",
 		})
 	})
@@ -949,4 +943,47 @@ func testReadableTasksBlueprint(t *testing.T) {
 	assertFileNotContains(t, "kit/skills/spf-spec/SKILL.yaml", []string{
 		"RED tasks carry the `[RED]` token in their title",
 	})
+}
+
+func TestGrillOpenContextQuestion(t *testing.T) {
+	cases := map[string][]string{
+		"kit/skills/consultative-grill/SKILL.yaml": {
+			"at most 3 decision questions",
+			"open additional-context question",
+			"Nothing to add",
+			"may open a new wave",
+			"Every wave ends with an open additional-context question",
+		},
+		"kit/skills/spf-spec/SKILL.yaml": {
+			"at most 3 decision questions",
+			"open additional-context question",
+			"Every user question or confirmation prompt",
+			"`small` single-turn confirmation",
+			"Step 2c ambiguity halts",
+			"Step 3.2 human escalations",
+			"Nothing to add",
+			`plus "Other"`,
+			"re-evaluate any new information",
+		},
+	}
+	for path, required := range cases {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("failed to read %s: %v", path, err)
+		}
+		var parsed struct {
+			Content string `yaml:"content"`
+		}
+		if err := yaml.Unmarshal(data, &parsed); err != nil {
+			t.Fatalf("%s is not valid YAML: %v", path, err)
+		}
+		for _, s := range required {
+			if !strings.Contains(parsed.Content, s) {
+				t.Errorf("%s content missing required text: %q", path, s)
+			}
+		}
+		if strings.Contains(parsed.Content, "waves of at most 4") {
+			t.Errorf("%s still allows waves of 4 decision questions", path)
+		}
+	}
 }

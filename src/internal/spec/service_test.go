@@ -745,3 +745,94 @@ func TestUpdateTaskStatusDetailed_RedHooksLastTask(t *testing.T) {
 		}
 	})
 }
+
+func setupFailedChecklistSpec(t *testing.T, tasks string) (string, string, string) {
+	t.Helper()
+	tmpDir := t.TempDir()
+	slug := "failed-slug"
+	specDir := filepath.Join(tmpDir, ".specforce", "specs", slug)
+	if err := os.MkdirAll(specDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"tasks.md":        tasks,
+		"requirements.md": "# Requirements",
+		"design.md":       "# Design",
+	}
+	for name, c := range files {
+		if err := os.WriteFile(filepath.Join(specDir, name), []byte(c), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return tmpDir, slug, filepath.Join(specDir, "tasks.md")
+}
+
+func taskStateByID(t *testing.T, report *ImplementationReport, id string) string {
+	t.Helper()
+	for _, p := range report.Phases {
+		for _, task := range p.Tasks {
+			if task.ID == id {
+				return task.State
+			}
+		}
+	}
+	t.Fatalf("task %s not found in report", id)
+	return ""
+}
+
+func TestUpdateTaskStatus_FailedChecklistMark(t *testing.T) {
+	tasks := "### Phase 1: Core\n- [ ] T1.1: First\n**Target:** a.go\n- [ ] T1.2: Second\n**Target:** b.go\n"
+	tmpDir, slug, tasksPath := setupFailedChecklistSpec(t, tasks)
+	svc := NewService(nil, nil)
+	ctx := context.Background()
+
+	if err := svc.UpdateTaskStatus(ctx, tmpDir, slug, []string{"T1.1"}, "failed"); err != nil {
+		t.Fatalf("mark failed: %v", err)
+	}
+	data, _ := os.ReadFile(tasksPath)
+	if !strings.Contains(string(data), "- [!] T1.1: First") {
+		t.Errorf("expected [!] mark, got:\n%s", data)
+	}
+	report, err := svc.GetImplementationStatus(ctx, tmpDir, slug)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := taskStateByID(t, report, "T1.1"); got != "FAILED" {
+		t.Errorf("expected FAILED, got %q", got)
+	}
+	if got := taskStateByID(t, report, "T1.2"); got != "PENDING" {
+		t.Errorf("expected PENDING, got %q", got)
+	}
+}
+
+func TestGetImplementationStatus_FailedHandWrittenMark(t *testing.T) {
+	tasks := "### Phase 1: Core\n- [!] T1.1: First\n**Target:** a.go\n- [x] T1.2: Second\n**Target:** b.go\n"
+	tmpDir, slug, _ := setupFailedChecklistSpec(t, tasks)
+	report, err := NewService(nil, nil).GetImplementationStatus(context.Background(), tmpDir, slug)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := taskStateByID(t, report, "T1.1"); got != "FAILED" {
+		t.Errorf("expected FAILED, got %q", got)
+	}
+	if got := taskStateByID(t, report, "T1.2"); got != "FINISHED" {
+		t.Errorf("expected FINISHED, got %q", got)
+	}
+}
+
+func TestUpdateTaskStatus_FailedThenRecovered(t *testing.T) {
+	for status, mark := range map[string]string{"pending": "[ ]", "in-progress": "[/]", "finished": "[x]"} {
+		t.Run(status, func(t *testing.T) {
+			tasks := "### Phase 1: Core\n- [!] T1.1: First\n**Target:** a.go\n- [ ] T1.2: Second\n**Target:** b.go\n"
+			tmpDir, slug, tasksPath := setupFailedChecklistSpec(t, tasks)
+			svc := NewService(nil, nil)
+			if err := svc.UpdateTaskStatus(context.Background(), tmpDir, slug, []string{"T1.1"}, status); err != nil {
+				t.Fatalf("update from failed: %v", err)
+			}
+			data, _ := os.ReadFile(tasksPath)
+			if !strings.Contains(string(data), "- "+mark+" T1.1: First") {
+				t.Errorf("expected %s mark, got:\n%s", mark, data)
+			}
+		})
+	}
+}

@@ -196,7 +196,7 @@ func extractStrategyAndMitigations(content []byte, report *ImplementationReport)
 
 func extractTasksFromContent(ctx context.Context, content []byte, report *ImplementationReport, meta *Metadata) error {
 	phaseHeaderRegex := regexp.MustCompile(`(?m)^### Phase (\d+): (.*)$`)
-	taskHeaderRegex := regexp.MustCompile(`(?m)^(#{3,4}|- \[[ xX/]?\]) (T[\d.]+): (.*)$`)
+	taskHeaderRegex := regexp.MustCompile(`(?m)^(#{3,4}|- \[[ xX/!]?\]) (T[\d.]+): (.*)$`)
 
 	phaseMatches := phaseHeaderRegex.FindAllSubmatchIndex(content, -1)
 	taskMatches := taskHeaderRegex.FindAllSubmatchIndex(content, -1)
@@ -328,6 +328,8 @@ func mapCheckboxToState(prefix string) string {
 		return "FINISHED"
 	case "/":
 		return "IN-PROGRESS"
+	case "!":
+		return "FAILED"
 	default:
 		return "PENDING"
 	}

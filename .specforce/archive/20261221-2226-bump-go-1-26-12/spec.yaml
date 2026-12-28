@@ -1,0 +1,29 @@
+slug: 20261221-2226-bump-go-1-26-12
+name: 20261221-2226-bump-go-1-26-12
+type: bug
+size: small
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-12-22T01:26:34.172883013Z
+              completed_at: 2026-12-22T01:27:33.92339739Z
+    T1.2:
+        sessions:
+            - started_at: 2026-12-22T01:26:34.17288362Z
+              completed_at: 2026-12-22T01:27:33.92339766Z
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-12-22T01:28:34Z
+    criteria:
+        - id: T1.1
+          scenario: go.mod updated to go 1.26.12 with no go.sum churn and zero called stdlib vulnerabilities
+          evidence: git diff go.mod shows only go 1.26.11 -> go 1.26.12; go.sum clean; GOTOOLCHAIN=go1.26.12 govulncheck ./... exited 0 with 0 vulnerabilities found.
+          verdict: PASSED
+        - id: T1.2
+          scenario: CI and release workflows read Go version from go.mod via go-version-file with tests passing
+          evidence: 'ci.yml (4/4) and release.yml (2/2) setup-go@v5 steps updated to go-version-file: go.mod preserving cache: true; zero 1.26.11 references remain in go.mod or .github/; GOTOOLCHAIN=go1.26.12 go test -count=1 ./... passed all 11 packages.'
+          verdict: PASSED
+    findings:
+        - title: 4 uncalled vulnerabilities in required modules
+          detail: govulncheck ./... reported 0 vulnerabilities in called symbols and imported packages, and 4 uncalled vulnerabilities in required modules (non-blocking, exit 0).

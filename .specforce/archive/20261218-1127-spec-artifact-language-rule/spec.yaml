@@ -1,0 +1,29 @@
+slug: 20261218-1127-spec-artifact-language-rule
+name: 20261218-1127-spec-artifact-language-rule
+type: bug
+size: small
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-12-18T14:31:05.590248593Z
+              completed_at: 2026-12-18T14:32:36.263158464Z
+    T1.2:
+        sessions:
+            - started_at: 2026-12-18T14:31:05.590249319Z
+              completed_at: 2026-12-18T14:32:36.263158711Z
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-12-18T14:33:47Z
+    criteria:
+        - id: T1.1
+          scenario: Blueprints spf-spec define language boundary without breaking manifest tests
+          evidence: Rule 7 (LANGUAGE BOUNDARY) added to src/internal/agent/kit/skills/spf-spec/SKILL.yaml; go test -count=1 ./src/internal/agent/... passed; specforce init claude rendered SKILL.md cleanly.
+          verdict: PASSED
+        - id: T1.2
+          scenario: Templates requirements.yaml and tasks.yaml clarify narrative/verb localization while preserving English structural markers
+          evidence: requirements.yaml rule 4 and tasks.yaml rule 7 updated; go test -count=1 ./... (all 11 packages) passed; specforce spec artifact feature-requirements/feature-tasks --json emitted valid JSON with updated instructions.
+          verdict: PASSED
+    findings:
+        - title: Other spec artifact templates rely on global spf-spec rule
+          detail: src/internal/agent/artifacts/spec/bug-requirements.yaml and design.yaml do not repeat local language-boundary notes; they are covered globally by rule 7 in spf-spec/SKILL.yaml.
