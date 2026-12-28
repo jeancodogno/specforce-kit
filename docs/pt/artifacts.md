@@ -16,7 +16,7 @@ A **Constituição** fica na pasta `.specforce/docs/` do seu projeto. Ela conté
 - **`governance.md`**: regras de ciclo de vida, responsabilidades e limites da IA.
 - **`modules/<module>.md`**: especificações vivas de cada domínio, atualizadas no momento do arquivamento a partir dos deltas das especificações.
 
-Os documentos não são carregados todos de uma vez: o agente lê os que são relevantes para a tarefa em questão.
+Os documentos não são carregados todos de uma vez: o agente lê os que são relevantes para a tarefa em questão. Os comportamentos de autoria guiada, formato enxuto, arquivamento que poda e lean review abaixo valem a partir da 1.2.0; constituições e módulos anteriores continuam válidos.
 
 **Autoria guiada.** Quando `spf.constitution` trabalha em uma base de código existente, ele primeiro examina o código em busca do que já está estabelecido (por exemplo direção de dependências, organização dos testes, tratamento de erros) e mostra cada achado com um exemplo `path:line`. Depois faz uma entrevista em rodadas curtas de no máximo 4 perguntas, com opções e uma recomendação. Os pontos que você adia ficam em `## Open Decisions` no documento.
 
@@ -81,7 +81,7 @@ Cada tarefa em `tasks.md` é um item de checklist cujo título começa com um ve
 - **`**Acceptance Check:**`**: um único comando não interativo ou cenário de teste com um resultado esperado observável. Critérios que exigem julgamento humano são reescritos ou sinalizados como não verificáveis.
 
 Regras:
-- A marca do checkbox indica o progresso: `[ ]` pendente, `[/]` em andamento, `[x]` concluída, `[!]` falhou. Não há uma linha `**State:**` separada.
+- A marca do checkbox indica o progresso: `[ ]` pendente, `[/]` em andamento, `[x]` concluída, `[!]` falhou (a partir da 1.2.0). Não há uma linha `**State:**` separada.
 - Toda tarefa altera pelo menos um arquivo do produto ou artefato. Tarefas apenas de verificação (rodar a suíte completa, uma execução de smoke, uma checagem de build) são proibidas: isso pertence à etapa de QA independente e aos hooks `on_all_tasks_finished`.
 - As verificações black-box ficam em uma seção não executável `## 3. Black-box Scenarios` após as fases de tarefas, nunca como tarefas. Cada cenário (`S1`, `S2`...) se vincula a um requisito e informa um comando e seu resultado esperado. A seção é obrigatória para `large` e `complex`, opcional para especificações `medium` que produzem um artefato executável, e omitida em `small`.
 - `specforce spec status` mostra avisos não bloqueantes para tarefas que contêm blocos de código ou citam mais de três caminhos de arquivo.
@@ -90,7 +90,7 @@ Regras:
 
 A partir de `medium`, uma especificação deve declarar, antes da implementação, como ela altera as especificações vivas dos módulos em `.specforce/docs/modules/`:
 
-- **Documentos de delta**: um `deltas/<module>.md` por módulo afetado, com seções `## ADDED`, `## MODIFIED` e `## REMOVED` contendo blocos completos. Os deltas só adicionam blocos de regras (casos de uso legados podem ser modificados ou removidos, nunca adicionados). Novas regras usam chaves provisórias `NEW:<key>`; os identificadores finais são alocados no momento do arquivamento.
+- **Documentos de delta**: um `deltas/<module>.md` por módulo afetado, com seções `## ADDED`, `## MODIFIED` e `## REMOVED` contendo blocos completos. A partir da 1.2.0, os deltas só adicionam blocos de regras (casos de uso legados podem ser modificados ou removidos, nunca adicionados). Novas regras usam chaves provisórias `NEW:<key>`; os identificadores finais são alocados no momento do arquivamento.
 - **Sem impacto**: quando nenhum módulo muda, a especificação declara `delta.impact: none` no `spec.yaml`.
 - **Selo**: `specforce spec delta seal <slug>` registra impressões digitais dos blocos que o delta modifica ou remove. Se outra especificação alterar o mesmo bloco depois, a verificação do delta reporta um conflito e o delta precisa ser refeito com base no módulo atual e selado de novo.
 - **Estados** reportados por `specforce spec delta check <slug>`:

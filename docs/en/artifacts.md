@@ -16,7 +16,7 @@ The **Constitution** lives in your project's `.specforce/docs/` folder. It holds
 - **`governance.md`**: lifecycle rules, ownership and AI boundaries.
 - **`modules/<module>.md`**: living specs of each domain, updated at archive time from the spec deltas.
 
-The documents are not loaded all at once: the agent reads the ones relevant to the task at hand.
+The documents are not loaded all at once: the agent reads the ones relevant to the task at hand. The constitution authoring, lean format, pruning archive and lean review behaviors below apply from 1.2.0 onward; earlier constitutions and modules stay valid.
 
 **Guided authoring.** When `spf.constitution` works on an existing codebase, it first scans the code for what is already established (for example dependency direction, test layout, error handling) and shows each finding with an example `path:line`. It then interviews you in short waves of at most 4 questions, with options and a recommendation. Points you defer are kept under `## Open Decisions` in the document.
 
@@ -81,7 +81,7 @@ Each task in `tasks.md` is a checklist item whose title starts with an action ve
 - **`**Acceptance Check:**`**: a single non-interactive command or test scenario with an observable expected result. Criteria needing human judgment are rewritten or flagged as not verifiable.
 
 Rules:
-- The checkbox mark carries the progress: `[ ]` pending, `[/]` in progress, `[x]` finished, `[!]` failed. There is no separate `**State:**` line.
+- The checkbox mark carries the progress: `[ ]` pending, `[/]` in progress, `[x]` finished, `[!]` failed (from 1.2.0 onward). There is no separate `**State:**` line.
 - Every task changes at least one product file or artifact. Verification-only tasks (run the full suite, a smoke run, a build check) are forbidden: that belongs to the independent QA step and the `on_all_tasks_finished` hooks.
 - Black-box checks go in a non-executable `## 3. Black-box Scenarios` section after the task phases, never as tasks. Each scenario (`S1`, `S2`...) links to a requirement and states one command and its expected result. The section is mandatory for `large` and `complex`, optional for `medium` specs that produce a runnable artifact, and omitted for `small`.
 - `specforce spec status` shows non-blocking warnings for tasks containing code blocks or citing more than three file paths.
@@ -90,7 +90,7 @@ Rules:
 
 From `medium` up, a spec must declare how it changes the module living specs in `.specforce/docs/modules/` before implementation:
 
-- **Delta documents**: one `deltas/<module>.md` per affected module, with `## ADDED`, `## MODIFIED` and `## REMOVED` sections carrying complete blocks. Deltas add rule blocks only (legacy use cases may be modified or removed, never added). New rules use provisional `NEW:<key>` keys; final identifiers are allocated at archive time.
+- **Delta documents**: one `deltas/<module>.md` per affected module, with `## ADDED`, `## MODIFIED` and `## REMOVED` sections carrying complete blocks. From 1.2.0 onward, deltas add rule blocks only (legacy use cases may be modified or removed, never added). New rules use provisional `NEW:<key>` keys; final identifiers are allocated at archive time.
 - **No impact**: when no module changes, the spec declares `delta.impact: none` in `spec.yaml` instead.
 - **Seal**: `specforce spec delta seal <slug>` records fingerprints of the blocks the delta modifies or removes. If another spec changes the same block afterwards, the delta check reports a conflict and the delta must be redone against the current module and sealed again.
 - **States** reported by `specforce spec delta check <slug>`:

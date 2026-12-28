@@ -16,7 +16,7 @@ La **Constitución** vive en la carpeta `.specforce/docs/` de tu proyecto. Conti
 - **`governance.md`**: reglas del ciclo de vida, responsabilidades y límites de la IA.
 - **`modules/<module>.md`**: living specs de cada dominio, actualizadas en el momento del archivado a partir de los deltas de las especificaciones.
 
-Los documentos no se cargan todos a la vez: el agente lee los relevantes para la tarea en curso.
+Los documentos no se cargan todos a la vez: el agente lee los relevantes para la tarea en curso. Los comportamientos de autoría guiada, formato conciso, archivado que poda y lean review descritos abajo aplican a partir de la 1.2.0; las constituciones y módulos anteriores siguen siendo válidos.
 
 **Autoría guiada.** Cuando `spf.constitution` trabaja sobre un código existente, primero lo examina para ver qué está ya establecido (por ejemplo dirección de dependencias, organización de pruebas, manejo de errores) y muestra cada hallazgo con un ejemplo `path:line`. Después te entrevista en rondas cortas de como máximo 4 preguntas, con opciones y una recomendación. Los puntos que pospones quedan en `## Open Decisions` dentro del documento.
 
@@ -81,7 +81,7 @@ Cada tarea de `tasks.md` es un elemento de checklist cuyo título empieza con un
 - **`**Acceptance Check:**`**: un único comando no interactivo o escenario de test con un resultado esperado observable. Los criterios que necesitan juicio humano se reescriben o se marcan como no verificables.
 
 Reglas:
-- La marca del checkbox indica el progreso: `[ ]` pendiente, `[/]` en curso, `[x]` terminada, `[!]` fallida. No hay una línea `**State:**` aparte.
+- La marca del checkbox indica el progreso: `[ ]` pendiente, `[/]` en curso, `[x]` terminada, `[!]` fallida (a partir de la 1.2.0). No hay una línea `**State:**` aparte.
 - Toda tarea cambia al menos un archivo del producto o un artefacto. Las tareas solo de verificación (ejecutar la suite completa, una ejecución de humo, una comprobación de compilación) están prohibidas: eso corresponde al paso de QA independiente y a los hooks `on_all_tasks_finished`.
 - Las comprobaciones de caja negra van en una sección no ejecutable `## 3. Black-box Scenarios` después de las fases de tareas, nunca como tareas. Cada escenario (`S1`, `S2`...) se vincula a un requisito e indica un comando y su resultado esperado. La sección es obligatoria para `large` y `complex`, opcional para las especificaciones `medium` que producen un artefacto ejecutable, y se omite en `small`.
 - `specforce spec status` muestra avisos no bloqueantes para las tareas que contienen bloques de código o citan más de tres rutas de archivo.
@@ -90,7 +90,7 @@ Reglas:
 
 A partir de `medium`, una especificación debe declarar cómo cambia las living specs de módulo de `.specforce/docs/modules/` antes de la implementación:
 
-- **Documentos de delta**: un `deltas/<module>.md` por cada módulo afectado, con secciones `## ADDED`, `## MODIFIED` y `## REMOVED` que llevan bloques completos. Los deltas solo añaden bloques de reglas (los casos de uso heredados pueden modificarse o eliminarse, nunca añadirse). Las nuevas reglas usan claves provisionales `NEW:<key>`; los identificadores finales se asignan en el momento del archivado.
+- **Documentos de delta**: un `deltas/<module>.md` por cada módulo afectado, con secciones `## ADDED`, `## MODIFIED` y `## REMOVED` que llevan bloques completos. A partir de la 1.2.0, los deltas solo añaden bloques de reglas (los casos de uso heredados pueden modificarse o eliminarse, nunca añadirse). Las nuevas reglas usan claves provisionales `NEW:<key>`; los identificadores finales se asignan en el momento del archivado.
 - **Sin impacto**: cuando ningún módulo cambia, la especificación declara en su lugar `delta.impact: none` en `spec.yaml`.
 - **Sello**: `specforce spec delta seal <slug>` registra huellas (fingerprints) de los bloques que el delta modifica o elimina. Si otra especificación cambia el mismo bloque después, la comprobación del delta informa un conflicto y el delta debe rehacerse contra el módulo actual y volver a sellarse.
 - **Estados** informados por `specforce spec delta check <slug>`:
