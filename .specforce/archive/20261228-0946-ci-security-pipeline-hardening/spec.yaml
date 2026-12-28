@@ -1,0 +1,45 @@
+slug: 20261228-0946-ci-security-pipeline-hardening
+name: 20261228-0946-ci-security-pipeline-hardening
+type: bug
+size: small
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2026-12-28T12:50:20.247714708Z
+              completed_at: 2026-12-28T12:51:09.866613637Z
+    T1.2:
+        sessions:
+            - started_at: 2026-12-28T12:51:24.573997236Z
+              completed_at: 2026-12-28T12:52:42.396455341Z
+    T1.3:
+        sessions:
+            - started_at: 2026-12-28T12:51:24.573998715Z
+              completed_at: 2026-12-28T12:52:42.396455974Z
+    T1.4:
+        sessions:
+            - started_at: 2026-12-28T12:51:24.573999197Z
+              completed_at: 2026-12-28T12:52:42.396456208Z
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2026-12-28T12:53:56Z
+    criteria:
+        - id: T1.1
+          scenario: Regression suite in scripts/ci-workflows.test.js uses only Node built-ins, enforces all CI/release workflow invariants with job/step-scoped parsing, and fails against pre-fix workflows
+          evidence: Verified zero-dependency Node imports and job/step-scoped parsing; fails 5/5 against pre-fix HEAD workflows and passes 5/5 against updated workflows.
+          verdict: PASSED
+        - id: T1.2
+          scenario: '.github/workflows/ci.yml upgrades deprecated actions, splits gosec and govulncheck with if: ${{ !cancelled() }}, gates SARIF upload with if: ${{ !cancelled() && hashFiles(''results.sarif'') != '''' }}, and keeps Makefile security intact'
+          evidence: All actions upgraded (checkout@v7, setup-go@v7, setup-node@v7, upload-sarif@v4); separate gosec/govulncheck steps with exact guards; valid YAML; 5/5 workflow tests pass.
+          verdict: PASSED
+        - id: T1.3
+          scenario: .github/workflows/release.yml upgrades deprecated actions and enforces make bootstrap + make security in verify job per .specforce/docs/security.md
+          evidence: All actions upgraded (checkout@v7, setup-go@v7, setup-node@v7); verify job runs make bootstrap before make security; valid YAML; 40/40 Node tests pass.
+          verdict: PASSED
+        - id: T1.4
+          scenario: go.mod / go.sum updated (golang.org/x/mod v0.44.0, golang.org/x/text v0.45.0, golang.org/x/sys v0.51.0) to eliminate module CVEs with synchronized go.sum
+          evidence: go mod tidy -diff empty; govulncheck -show verbose ./... exited 0 with 0 vulnerabilities across symbols, packages, and required modules; go test -count=1 ./... passed 11/11 packages.
+          verdict: PASSED
+    findings:
+        - title: Pre-existing ignored results.sarif in repo root
+          detail: A pre-existing gitignored results.sarif (Dec 21, 1088 bytes) exists in the repo root; ignored by .gitignore (*.sarif) and not modified by this change.
