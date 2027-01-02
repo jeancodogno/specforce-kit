@@ -1,0 +1,55 @@
+slug: 20270102-1424-spec-writing-precision-rules
+name: 20270102-1424-spec-writing-precision-rules
+type: feature
+size: medium
+time_logs:
+    T1.1:
+        sessions:
+            - started_at: 2027-01-02T17:30:57.044569883Z
+              completed_at: 2027-01-02T17:31:48.440361572Z
+    T1.2:
+        sessions:
+            - started_at: 2027-01-02T17:30:57.044570466Z
+              completed_at: 2027-01-02T17:31:48.440361879Z
+    T1.3:
+        sessions:
+            - started_at: 2027-01-02T17:30:57.044570617Z
+              completed_at: 2027-01-02T17:31:48.440362016Z
+    T2.1:
+        sessions:
+            - started_at: 2027-01-02T17:31:48.471467443Z
+              completed_at: 2027-01-02T17:33:28.512617517Z
+delta:
+    impact: none
+qa:
+    status: PASSED
+    run: 1
+    recorded_at: 2027-01-02T17:34:44Z
+    criteria:
+        - id: US-1.a
+          scenario: Ao gerar um documento de requisitos, as instrucoes exigem voz ativa, frases curtas (alvo <= 25 palavras), consistencia terminologica sem sinonimos e proibicao de termos vagos.
+          evidence: src/internal/agent/artifacts/spec/requirements.yaml Rule 6 verified via TestSpecArtifactsWritingPrecision/requirements and compiled binary spec artifact requirements --json.
+          verdict: PASSED
+        - id: US-1.b
+          scenario: Ao gerar requisitos em qualquer idioma, as regras continuam aplicaveis sem exigir vocabulario fechado em ingles.
+          evidence: requirements.yaml Rule 6 explicitly states applicability regardless of language without requiring a closed English vocabulary; verified by unit test and binary output.
+          verdict: PASSED
+        - id: US-2.a
+          scenario: Ao gerar desenho tecnico, as instrucoes exigem voz ativa, frases curtas (alvo <= 25 palavras), terminologia identica aos requisitos e proibicao de qualificadores vagos.
+          evidence: src/internal/agent/artifacts/spec/design.yaml Rule 6 verified via TestSpecArtifactsWritingPrecision/design and compiled binary spec artifact design --json.
+          verdict: PASSED
+        - id: US-2.b
+          scenario: Ao gerar desenho tecnico, todas as regras estruturais e condicionais anteriores permanecem preservadas.
+          evidence: git diff confirms +1 line only in design.yaml; Rules 1-5 and template are untouched and verified by unit test and binary output.
+          verdict: PASSED
+        - id: US-3.a
+          scenario: Ao gerar roteiro de tarefas, as instrucoes exigem modo imperativo, uma acao por instrucao, frases curtas (alvo <= 20 palavras), consistencia terminologica e verificacoes livres de termos vagos.
+          evidence: src/internal/agent/artifacts/spec/tasks.yaml Rule 6 verified via TestSpecArtifactsWritingPrecision/tasks and compiled binary spec artifact tasks --json.
+          verdict: PASSED
+        - id: US-3.b
+          scenario: Ao gerar roteiro de tarefas, os marcadores de fase, estado e rastreabilidade anteriores permanecem preservados.
+          evidence: git diff confirms +1 line only in tasks.yaml; Rules 1-5 and template are untouched and verified by unit test and binary output.
+          verdict: PASSED
+    findings:
+        - title: Pre-existing CLI behavior on unknown artifact slug with --json
+          detail: Running spec artifact nonexistent --json prints plain text to stdout and exits 0 instead of returning a non-zero exit code or JSON error payload (pre-existing in src/internal/cli, outside feature scope).

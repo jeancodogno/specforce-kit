@@ -14,6 +14,7 @@ instruction: |
   7. **Persistence Only When Not Deducible:** Record only what cannot be deduced from the code (a new entity, a migration, a non-obvious constraint). Omit the section otherwise.
   8. **Authorization:** When the design touches authorization, reference the project's security rules (`.specforce/docs/security.md`) and state only what changes.
   9. **Surface Blueprint (UI-Heavy):** You MUST visualize the core UI surface (Web, TUI, etc.) using ASCII wireframes (Ghost Protocol style: thin borders, 80-char width).
+  10. **Writing Precision:** Write in active voice using short sentences (one statement or definition per sentence, target <= 25 words for descriptive sentences). Match the exact domain terminology from `requirements.md` without synonyms for the same concept, and avoid vague qualifiers (e.g., fast, properly, appropriate, scalable). These rules apply regardless of the specification's language and do not require a closed English vocabulary.
 template: |
   ---
   slug: {FEATURE_SLUG}

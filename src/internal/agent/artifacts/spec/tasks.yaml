@@ -23,6 +23,7 @@ instruction: |
   9. **Black-box Scenarios:** Black-box scenarios live in a non-executable `## 3. Black-box Scenarios` section placed after the task phases, never as tasks, checkboxes or task ids. Each scenario uses an `S{n}` id, links to at least one `[US-x]`, and states one non-interactive command and its expected observable result. The section is mandatory for `large` and `complex` specs, optional for `medium` specs that produce a runnable artifact (command, service, screen), and omitted for `small` specs. Legacy roadmaps with a verification phase of tasks remain valid.
   10. **No Verification-Only Tasks:** A verification-only task is forbidden at every size. Every task MUST change at least one product file or artifact; a task that only runs the full test suite, a smoke run, a build check or repository-wide searches MUST NOT exist, since that belongs to the final independent QA and the `on_all_tasks_finished` hooks.
   11. **Bug-First Regression:** For `bug` specs, task T1.1 creates the regression test and states that it fails before the fix; no fix task precedes it.
+  12. **Writing Precision:** Write action steps in imperative mood with one action per instruction and short sentences (target <= 20 words per action step). Keep domain terminology consistent with upstream artifacts, and write verifiable checks free of vague terms (e.g., properly, appropriate, correctly). These rules apply regardless of the specification's language and do not require a closed English vocabulary.
 template: |
   ---
   slug: {FEATURE_SLUG}
